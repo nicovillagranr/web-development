@@ -6,6 +6,9 @@ siguiente.
 El 1 solo sale rojo en el compilador: al ejecutar, el tema sí es "claro" u "oscuro". Del 2 al 5
 salen rojos en el test, y el 3, además, en el compilador.
 
+La escalera del 5 (5a–5c) va al final, debajo del 5, como en el archivo. Los tres peldaños salen
+rojos en el test, y el compilador calla en los tres.
+
 ---
 
 ## Drill 1 — `TemaContext`
@@ -233,5 +236,189 @@ export function Pagina({ idioma }: { idioma: Idioma }) {
 
 Menu no se entera de nada: el idioma va de Pagina a Enlace por el contexto. Es lo que hace tu
 DatasetProvider con las pantallas de Store Pulse.
+
+</details>
+
+---
+
+## Peldaño 5a — `Bienvenida`
+
+<details><summary>Pista 1 — conceptual</summary>
+
+Bienvenida está dentro del Provider, y aun así no se entera. Mira de dónde saca el idioma ahora.
+
+</details>
+
+<details><summary>Pista 2 — más concreta</summary>
+
+Ahora lo saca del valor por defecto de su prop, que nadie le pasa. Tiene que leerlo del contexto con
+useContext, como tu Enlace del 5, y quedarse sin la prop.
+
+</details>
+
+<details><summary>Pista 3 — lo que dice el test</summary>
+
+```
+Error: Portada va en inglés: Bienvenida tiene que decir «Welcome»: expect(element).toHaveTextContent()
+Expected element to have text content:
+  Welcome
+Received:
+  Bienvenido
+```
+
+El compilador calla: una prop opcional con valor por defecto es legal aunque nadie la pase. Después,
+el test monta Bienvenida sola dentro de un IdiomaContext en inglés: si Portada le pasa el idioma por
+una prop, esa parte falla.
+
+</details>
+
+<details><summary>Solución</summary>
+
+```tsx
+export function Bienvenida() {
+  const idioma = useContext(IdiomaContext);
+  return <h2>{BIENVENIDA[idioma]}</h2>;
+}
+```
+
+El Provider de Portada ya estaba bien puesto. Lo que faltaba era que Bienvenida lo leyera: sin
+useContext, el Provider de encima no le da nada, y Bienvenida se quedaba con el "es" de su prop.
+
+</details>
+
+## Peldaño 5b — `PaginaDeAyuda`
+
+<details><summary>Pista 1 — conceptual</summary>
+
+Mira quién usa el idioma para pintar algo, y quién solo lo lleva de un lado a otro.
+
+</details>
+
+<details><summary>Pista 2 — más concreta</summary>
+
+EnlaceDeAyuda lee el idioma con useContext. MenuDeAyuda deja de leerlo y de pasarlo: le basta con
+pintar el enlace.
+
+</details>
+
+<details><summary>Pista 3 — lo que dice el test</summary>
+
+```
+Error: El enlace del pie también está dentro del Provider: tiene que leer el idioma él solo: expect(element).toHaveTextContent()
+Expected element to have text content:
+  Help
+Received:
+  Ayuda
+```
+
+El del menú ya dice «Help», porque MenuDeAyuda se lo pasa. El del pie no tiene quien se lo pase. Si
+le quitas la prop a EnlaceDeAyuda antes de tocar MenuDeAyuda, el compilador te lleva a MenuDeAyuda.
+
+</details>
+
+<details><summary>Solución</summary>
+
+```tsx
+function EnlaceDeAyuda() {
+  const idioma = useContext(IdiomaContext);
+  return <a href="/ayuda">{AYUDA[idioma]}</a>;
+}
+
+function MenuDeAyuda() {
+  return (
+    <ul>
+      <li>
+        <EnlaceDeAyuda />
+      </li>
+    </ul>
+  );
+}
+```
+
+Ahora el idioma lo tocan PaginaDeAyuda, que lo provee, y EnlaceDeAyuda, que lo lee. MenuDeAyuda no
+se entera: no llama a useContext, y no le hace falta, porque no pinta nada con el idioma.
+
+</details>
+
+## Peldaño 5c — `Dispositivo`
+
+<details><summary>Pista 1 — conceptual</summary>
+
+Son las tres piezas del 5: alguien provee el clima, los que lo pintan lo leen, y los de en medio se
+olvidan de él.
+
+</details>
+
+<details><summary>Pista 2 — más concreta</summary>
+
+Dispositivo envuelve lo que pinta en un Provider de ClimaContext con su clima. BarraDeEstado y
+TarjetaClima lo leen con useContext. PantallaPrincipal y Cabecera dejan de recibirlo y de pasarlo.
+
+</details>
+
+<details><summary>Pista 3 — lo que dice el test</summary>
+
+```
+Error: La tarjeta tiene que enseñar el clima de Dispositivo, no el de relleno: expect(element).toHaveTextContent()
+Expected element to have text content:
+  24 °C, de noche
+Received:
+  0 °C, de día
+```
+
+La barra ya dice «24°», porque Dispositivo se lo pasa directo. Después, el test monta
+PantallaPrincipal sola dentro de un ClimaContext de 30 °C de día: si la arreglas pasando el clima por
+props, esa parte falla.
+
+</details>
+
+<details><summary>Solución</summary>
+
+```tsx
+function BarraDeEstado() {
+  const clima = useContext(ClimaContext);
+  return <p>{clima.temperatura}°</p>;
+}
+
+function TarjetaClima() {
+  const clima = useContext(ClimaContext);
+  return (
+    <p>
+      {clima.temperatura} °C, de {clima.esDeDia ? "día" : "noche"}
+    </p>
+  );
+}
+
+function Cabecera() {
+  return (
+    <header>
+      <TarjetaClima />
+    </header>
+  );
+}
+
+export function PantallaPrincipal() {
+  return (
+    <main>
+      <Cabecera />
+    </main>
+  );
+}
+
+export function Dispositivo({ clima }: { clima: Clima }) {
+  return (
+    <ClimaContext value={clima}>
+      <section>
+        <BarraDeEstado />
+        <PantallaPrincipal />
+      </section>
+    </ClimaContext>
+  );
+}
+```
+
+Llaman a useContext dos componentes, BarraDeEstado y TarjetaClima, y los dos pintan el clima.
+PantallaPrincipal y Cabecera solo estaban de paso. En tu Smart-Cooler serían TopBar y CardWeather,
+y Screens, Screen1, Header y Nav dejarían de recibir weather.
 
 </details>

@@ -9,6 +9,12 @@ import {
   IdiomaContext,
   Enlace,
   Pagina,
+  Bienvenida,
+  Portada,
+  PaginaDeAyuda,
+  ClimaContext,
+  PantallaPrincipal,
+  Dispositivo,
 } from "./exercise-01";
 
 describe("14-context-refs / exercise-01 — el contexto: crear, proveer y leer", () => {
@@ -75,6 +81,63 @@ describe("14-context-refs / exercise-01 — el contexto: crear, proveer y leer",
     );
     expect(screen.getByRole("link"), "Enlace lee el idioma del contexto, no de una prop").toHaveTextContent(
       "Home",
+    );
+  });
+  it("5a) Bienvenida — lee el idioma del Provider que tiene encima", () => {
+    const enIngles = render(<Portada idioma="en" />);
+    expect(
+      screen.getByRole("heading"),
+      "Portada va en inglés: Bienvenida tiene que decir «Welcome»",
+    ).toHaveTextContent("Welcome");
+    enIngles.unmount();
+
+    const enEspanol = render(<Portada idioma="es" />);
+    expect(screen.getByRole("heading")).toHaveTextContent("Bienvenido");
+    enEspanol.unmount();
+
+    render(
+      <IdiomaContext value="en">
+        <Bienvenida />
+      </IdiomaContext>,
+    );
+    expect(
+      screen.getByRole("heading"),
+      "Bienvenida lee el idioma del contexto, no de una prop",
+    ).toHaveTextContent("Welcome");
+  });
+
+  it("5b) PaginaDeAyuda — el enlace del menú y el del pie leen el idioma ellos solos", () => {
+    const enIngles = render(<PaginaDeAyuda idioma="en" />);
+    const [delMenu, delPie] = screen.getAllByRole("link");
+    expect(delMenu).toHaveTextContent("Help");
+    expect(
+      delPie,
+      "El enlace del pie también está dentro del Provider: tiene que leer el idioma él solo",
+    ).toHaveTextContent("Help");
+    enIngles.unmount();
+
+    render(<PaginaDeAyuda idioma="es" />);
+    for (const enlace of screen.getAllByRole("link")) {
+      expect(enlace).toHaveTextContent("Ayuda");
+    }
+  });
+
+  it("5c) Dispositivo — la barra y la tarjeta leen el clima del contexto", () => {
+    const deNoche = render(<Dispositivo clima={{ temperatura: 24, esDeDia: false }} />);
+    expect(screen.getByText(/°$/)).toHaveTextContent("24°");
+    expect(
+      screen.getByText(/°C/),
+      "La tarjeta tiene que enseñar el clima de Dispositivo, no el de relleno",
+    ).toHaveTextContent("24 °C, de noche");
+    deNoche.unmount();
+
+    render(
+      <ClimaContext value={{ temperatura: 30, esDeDia: true }}>
+        <PantallaPrincipal />
+      </ClimaContext>,
+    );
+    expect(screen.getByText(/°C/), "La tarjeta lee el clima del contexto, no de una prop").toHaveTextContent(
+      "30 °C, de día",
     );
   });
 });

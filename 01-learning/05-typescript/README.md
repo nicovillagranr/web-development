@@ -3790,3 +3790,51 @@ en el repaso del 12/10. El 05–07 quedó replanteado como en la tabla, con tu o
   copia, ya borrada: 5/5, 0 errores de tipos, 0 de lint.
 - Pistas en 4 niveles con los literales de tsc y de vitest. Banco: pestaña 14 nueva (`Bloque14.tsx`
   + `App.tsx`, que ahora abre en la 14), probada en jsdom, no en Chrome.
+
+## Sesión 30 nov 2026 — `14/01` CERRADO (5/5): el contexto
+
+- **1** `TemaContext`: `createContext<Tema>("claro")`. Porqué propio: `string` no sirve de índice
+  de `FONDO`. Eslabón que le nombré: de dónde sale el `string` (TypeScript ensancha el valor por
+  defecto, como en `let x = "claro"`). Por su cuenta añadió `color` al texto de `Fondo`.
+- **2** `AppConUsuario`: el Provider envuelve la cabecera y el menú. El porqué faltaba; lo escribió
+  con el starter delante: `Saludo` no encuentra Provider y lee «Invitado».
+- **3** `AppDeAdmin`: value con `nombre` y `rol`. Eslabón nombrado: el `rol: "visita"` del valor
+  por defecto no rellena el hueco (la TRAMPA de la teoría 2).
+- **4** `AppConTema`: `value={tema}`. Eslabón nombrado: el botón cambia porque lee el estado; el
+  Provider tenía `"claro"` a mano y no lo leía.
+- **5** `Pagina`: `Enlace` con `useContext` y `Pagina` con el Provider (lo escribió con
+  `.Provider`, la forma de antes; ofrecido unificar, no exigido). El porqué decía que `Menu` «no
+  tiene un Provider por encima»: con su `Pagina` delante dijo «está dentro», y luego «El
+  useContext, Menu no lee el contexto». Estar dentro del Provider no basta: solo se entera quien lo
+  lee.
+
+### Verificación
+
+- 5/5 en el test, 0 errores de tipos en el archivo y en el proyecto, `pnpm lint` limpio, Prettier
+  OK. El verificador avisa de 264 líneas (techo ~230): son sus comentarios, el starter tenía 238.
+- Banco: chips 1–5 de la pestaña 14 en «Resuelto».
+
+## Sesión 30 nov 2026 — `14/01` ESCALERA 5a–5c MONTADA (0/3): refuerzo del 5
+
+Pedida por ti tras cerrar el archivo: «quiero reforzar las cosas vistas en el drill 5 con una
+escalera». El hueco era el porqué del 5 (Menu «no tiene un Provider por encima»). Va debajo del 5,
+con una TRAMPA que lo dice en una frase: estar dentro del Provider no le da el valor a nadie; solo
+lo recibe quien llama a useContext.
+
+- **5a** `Bienvenida` — el que lee: está dentro del Provider de Portada, pero sigue con la prop de
+  antes (`idioma = "es"`) y dice «Bienvenido» siempre.
+- **5b** `PaginaDeAyuda` — el de en medio: MenuDeAyuda lee el idioma solo para pasárselo al enlace,
+  y el enlace del pie, al que nadie se lo pasa, dice «Ayuda» en inglés.
+- **5c** `Dispositivo` — la cadena entera, con la forma de tu Smart-Cooler (weather va de Shell a
+  Screens, Screen1, Header y Nav hasta CardWeather, y a TopBar): PantallaPrincipal no recibe el
+  clima y la tarjeta enseña el de relleno. ClimaContext ya está creado y tipado.
+
+### Verificación
+
+- Starters: los tres rojos en el test, cada uno con su mensaje; 0 errores de tipos, lint limpio.
+  Soluciones en una copia, ya borrada: 8/8, 0 errores de tipos, 0 de lint, Prettier OK.
+- Los tests montan Bienvenida y PantallaPrincipal solas dentro de un Provider: arreglarlo pasando
+  props falla.
+- Pistas en 4 niveles con la salida literal de vitest. Banco: tarjetas 5a–5c en la pestaña 14 (con
+  un `ConIdioma` para los botones), humo en jsdom OK. El archivo pasa a 404 líneas, como las
+  escaleras de refuerzo de la 13.

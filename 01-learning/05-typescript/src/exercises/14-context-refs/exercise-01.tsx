@@ -21,15 +21,16 @@ import { createContext, useContext, useState } from "react";
  * TEORÍA 1 · crear el contexto y su tipo → drill 1
  * TEORÍA 2 · proveer y leer → drills 2–4
  * ARMARLO TÚ → drill 5
+ * ESCALERA · tu drill 5, pieza a pieza → peldaños 5a–5c, debajo del 5
  *
- * ▸ 5 drills en orden. Prohibidos el tipo any, as, el ! de «confía en mí» (x!) y
- * los eslint-disable.
+ * ▸ 5 drills + 3 peldaños en orden. Prohibidos el tipo any, as, el ! de «confía en
+ * mí» (x!) y los eslint-disable.
  * pnpm test:run src/exercises/14-context-refs/exercise-01.test.tsx
  * pnpm typecheck · pnpm lint
  *
  * Los starters están rotos a propósito, y uno pasa el test con el fallo dentro:
  * ejecuta los tres comandos. Contesta cada ¿Por qué? en la línea libre de debajo.
- * Pistas: exercise-01.pistas.md. Drills 1–5: banco, pestaña 14.
+ * Pistas: exercise-01.pistas.md. Drills 1–5 y la escalera: banco, pestaña 14.
  * ============================================================================= */
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -63,22 +64,30 @@ import { createContext, useContext, useState } from "react";
  * string.
  * ───────────────────────────────────────────────────────────────────────────── */
 
+// Creamos el type tema que sólo va a manejar 2 tipos de string, claro y oscuro. Esto nos permite tener un control más estricto de los valores que puede tomar el tema.
 type Tema = "claro" | "oscuro";
 
-/* El color de fondo de cada tema. Ya está bien. */
+// Creamos un objeto FONDO que mapea cada tema a su color de fondo correspondiente. Usamos Record<Tema, string> para asegurarnos de que solo se puedan usar los valores definidos en el tipo Tema como claves.
 const FONDO: Record<Tema, string> = { claro: "#ffffff", oscuro: "#1d1d1f" };
 
 /* 1) TemaContext — el contexto del tema de la página: "claro" u "oscuro", y "claro"
  * si nadie lo provee. Fondo lo lee y pinta el color de ese tema.
  * ¿Por qué? En el starter, ¿qué tipo saca TypeScript para el tema que lee Fondo?
- *
+ * El error que tenía el starter era que TemaContext  no infería el tipo Tema, sino string. Por eso Fondo no podía usarlo como índice de FONDO.
  */
-export const TemaContext = createContext("claro");
+
+// Creamos el contexto TemaContext con un valor por defecto de "claro". Usamos createContext<Tema> para asegurarnos de que el contexto solo pueda tener los valores definidos en el tipo Tema.
+export const TemaContext = createContext<Tema>("claro");
 
 export function Fondo() {
   const tema = useContext(TemaContext);
   return (
-    <div data-tema={tema} style={{ background: FONDO[tema] }}>
+    <div
+      // data-tema es un atributo personalizado que podemos usar para aplicar estilos específicos según el tema.
+      // Esto nos permite cambiar el estilo del componente sin necesidad de pasar props adicionales.
+      data-tema={tema}
+      style={{ background: FONDO[tema], color: tema === "claro" ? "#000000" : "#ffffff" }}
+    >
       Tema {tema}
     </div>
   );
@@ -122,10 +131,14 @@ export function Fondo() {
 /* 2) AppConUsuario — la cabecera saluda a nombre y el menú dice de quién es la
  * cuenta. Los dos leen UsuarioContext. Ahora la cabecera saluda a «Invitado».
  * ¿Por qué? En el starter, ¿qué Provider encuentra Saludo al subir por el árbol?
- *
+ * Con el starter, Saludo no encuentra ningún Provider por encima, así que lee el valor por defecto del contexto, que es "Invitado". Por eso la cabecera saluda a «Invitado» en lugar de al nombre proporcionado.
+ * Para proporcionar el nombre correcto, necesitamos envolver Saludo y MenuDeCuenta con el Provider de UsuarioContext y pasarle el valor del nombre como prop.
  */
+
+// Creamos UsuarioContext con un valor por defecto de "Invitado". Esto permite que cualquier componente que use este contexto y no tenga un Provider por encima reciba "Invitado" como valor.
 export const UsuarioContext = createContext("Invitado");
 
+// Saludo es un componente TSX que usa el contexto UsuarioContext para obtener el nombre del usuario y mostrar un saludo personalizado. Nos evitamos las props.
 function Saludo() {
   const nombre = useContext(UsuarioContext);
   return <p>Hola, {nombre}</p>;
@@ -138,28 +151,32 @@ function MenuDeCuenta() {
 
 export function AppConUsuario({ nombre }: { nombre: string }) {
   return (
-    <>
+    <UsuarioContext value={nombre}>
       <header>
         <Saludo />
       </header>
-      <UsuarioContext value={nombre}>
-        <aside>
-          <MenuDeCuenta />
-        </aside>
-      </UsuarioContext>
-    </>
+      <aside>
+        <MenuDeCuenta />
+      </aside>
+    </UsuarioContext>
   );
 }
-
-type Sesion = { nombre: string; rol: "admin" | "visita" };
 
 /* 3) AppDeAdmin — la insignia dice «Nico · admin». Ahora dice «Nico ·» y se queda
  * sin rol.
  * ¿Por qué? En el starter, ¿qué objeto lee Insignia?
- *
+ * Con el starter, SesionContext no estaba pasando el objeto completo con nombre y rol, sino solo el nombre. Por eso Insignia no podía acceder al rol y se quedaba vacío. Para solucionarlo, necesitamos asegurarnos de que el Provider de SesionContext pase un objeto completo con ambos campos.
  */
+
+// Creamos el tipo Sesion que define la estructura del objeto que se usará en el contexto.
+// Esto asegura que cualquier valor proporcionado al contexto tenga un nombre y un rol válido.
+type Sesion = { nombre: string; rol: "admin" | "visita" };
+
+// Creamos SesionContext con dos valores por defecto: nombre como "Invitado" y rol como "visita".
+// Esto permite que cualquier componente que use este contexto y no tenga un Provider por encima reciba este objeto como valor.
 export const SesionContext = createContext<Sesion>({ nombre: "Invitado", rol: "visita" });
 
+// Componente TSX que usa el contexto SesionContext para obtener el nombre y el rol del usuario y mostrarlo en una insignia. Nos evitamos las props
 function Insignia() {
   const { nombre, rol } = useContext(SesionContext);
   return (
@@ -169,9 +186,10 @@ function Insignia() {
   );
 }
 
+// Componente TSX que envuelve Insignia con el Provider de SesionContext y le pasa un objeto con nombre y rol. Esto permite que Insignia acceda a ambos valores desde el contexto.
 export function AppDeAdmin() {
   return (
-    <SesionContext value={{ nombre: "Nico" }}>
+    <SesionContext value={{ nombre: "Nico", rol: "admin" }}>
       <Insignia />
     </SesionContext>
   );
@@ -180,13 +198,16 @@ export function AppDeAdmin() {
 /* 4) AppConTema — el botón cambia el tema entre claro y oscuro, y Fondo lo sigue.
  * Ahora el botón cambia su texto, pero Fondo se queda en claro.
  * ¿Por qué? En el starter, ¿qué value recibe el Provider después de pulsar?
- *
+ * Con el starter, el Provider le estaba dando un valor dijo. Esto hacía que Fondo no recibiera el valor actualizado del tema y se quedara en claro. Para solucionarlo, necesitamos asegurarnos de que el Provider de TemaContext reciba el valor actualizado del tema cada vez que se haga clic en el botón.
  */
 export function AppConTema() {
+  // Seteamos el estado inicial del tema como "claro".
+  // El tipado de este useState asegura que solo se puedan usar los valores definidos en el tipo Tema: "claro" u "oscuro".
   const [tema, setTema] = useState<Tema>("claro");
 
   return (
-    <TemaContext value="claro">
+    // Proveemos el valor del tema actual a todos los componentes hijos que estén dentro de TemaContext.
+    <TemaContext value={tema}>
       <button type="button" onClick={() => setTema(tema === "claro" ? "oscuro" : "claro")}>
         Pasar a {tema === "claro" ? "oscuro" : "claro"}
       </button>
@@ -202,21 +223,25 @@ export function AppConTema() {
  * Entre los dos está Menu, que no lo usa. IdiomaContext ya está creado.
  * ───────────────────────────────────────────────────────────────────────────── */
 
+// Creamos el tipo Idioma que define los idiomas disponibles: español ("es") e inglés ("en").
 type Idioma = "es" | "en";
 
-/* El texto del enlace en cada idioma. Ya está bien. */
+// INICIO es un objeto que mapea cada idioma a su correspondiente texto para el enlace de inicio. Usamos Record<Idioma, string> para asegurarnos de que solo se puedan usar los valores definidos en el tipo Idioma como claves.
 const INICIO: Record<Idioma, string> = { es: "Inicio", en: "Home" };
 
+/// Creamos IdiomaContext con un valor por defecto de "es" (español).
+// Esto permite que cualquier componente que use este contexto y no tenga un Provider por encima reciba "es" como valor.
 export const IdiomaContext = createContext<Idioma>("es");
 
 /* 5) Pagina — el enlace del menú dice «Inicio» en español y «Home» en inglés,
  * según el idioma de Pagina. Ahora dice «Inicio» siempre.
  * Menu no recibe props, y Enlace tampoco.
  * ¿Por qué? Con tu arreglo, ¿qué componentes tocan el idioma, y cuál no se entera?
- *
+ * Los componentes que tocan el idioma son Pagina, que provee el valor del idioma a través del Provider de IdiomaContext, y Enlace, que lo lee usando useContext. Menu no se entera del idioma porque no tiene un Provider por encima y no está leyendo el contexto directamente. Por eso Enlace puede mostrar el texto correcto según el idioma proporcionado por Pagina.
  */
 export function Enlace() {
-  return <a href="/">{INICIO.es}</a>;
+  const idioma = useContext(IdiomaContext);
+  return <a href="/">{INICIO[idioma]}</a>;
 }
 
 function Menu() {
@@ -232,7 +257,148 @@ function Menu() {
 export function Pagina({ idioma }: { idioma: Idioma }) {
   return (
     <nav lang={idioma}>
-      <Menu />
+      <IdiomaContext.Provider value={idioma}>
+        <Menu />
+      </IdiomaContext.Provider>
     </nav>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ▸ ESCALERA — tu drill 5, pieza a pieza (refuerzo)
+ *
+ * El 5 tiene tres piezas, una por peldaño: el que lee (5a) · el de en medio (5b) ·
+ * la cadena entera, con la forma de tu Smart-Cooler (5c). Al terminar, vuelve a
+ * leer tu 5.
+ *
+ * 🧠 ANALOGÍA — la emisora llega a todas las casas de su alcance, pero solo la oye
+ * quien enciende la radio. Estar dentro del alcance no basta.
+ *
+ * ⚠️ TRAMPA — estar dentro del Provider no le da el valor a nadie. Solo lo recibe
+ * el componente que llama a useContext. Los de en medio no se enteran, y no les
+ * hace falta.
+ *
+ * 📌 type Idioma = "es" | "en", e IdiomaContext es createContext<Idioma>("es"):
+ * los dos están justo encima, en el 5.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* Lo que dice Bienvenida en cada idioma. Ya está bien. */
+const BIENVENIDA: Record<Idioma, string> = { es: "Bienvenido", en: "Welcome" };
+
+/* 5a) Bienvenida — Portada la pinta dentro de un Provider de IdiomaContext, y dice
+ * «Bienvenido» en español y «Welcome» en inglés. Se quedó a medias al pasar de
+ * props a contexto, y ahora dice «Bienvenido» siempre.
+ * Bienvenida no recibe props. Portada ya está bien.
+ * ¿Por qué? En el starter, Bienvenida está dentro de un Provider en inglés. ¿De
+ * dónde saca su idioma?
+ *
+ */
+export function Bienvenida({ idioma = "es" }: { idioma?: Idioma }) {
+  return <h2>{BIENVENIDA[idioma]}</h2>;
+}
+
+export function Portada({ idioma }: { idioma: Idioma }) {
+  return (
+    <IdiomaContext value={idioma}>
+      <main>
+        <Bienvenida />
+      </main>
+    </IdiomaContext>
+  );
+}
+
+/* Lo que dice el enlace de ayuda en cada idioma. Ya está bien. */
+const AYUDA: Record<Idioma, string> = { es: "Ayuda", en: "Help" };
+
+/* 5b) PaginaDeAyuda — el enlace de ayuda sale en el menú y en el pie: «Ayuda» en
+ * español y «Help» en inglés. MenuDeAyuda lee el idioma solo para pasárselo a
+ * EnlaceDeAyuda, y el enlace del pie, al que nadie se lo pasa, dice «Ayuda» siempre.
+ * MenuDeAyuda y EnlaceDeAyuda no reciben props. PaginaDeAyuda ya está bien.
+ * ¿Por qué? Con tu arreglo, ¿qué componentes tocan el idioma, y cuál no se entera?
+ *
+ */
+function EnlaceDeAyuda({ idioma = "es" }: { idioma?: Idioma }) {
+  return <a href="/ayuda">{AYUDA[idioma]}</a>;
+}
+
+function MenuDeAyuda() {
+  const idioma = useContext(IdiomaContext);
+  return (
+    <ul>
+      <li>
+        <EnlaceDeAyuda idioma={idioma} />
+      </li>
+    </ul>
+  );
+}
+
+export function PaginaDeAyuda({ idioma }: { idioma: Idioma }) {
+  return (
+    <IdiomaContext value={idioma}>
+      <nav>
+        <MenuDeAyuda />
+      </nav>
+      <footer>
+        <EnlaceDeAyuda />
+      </footer>
+    </IdiomaContext>
+  );
+}
+
+/* 💡 Es la forma de tu Smart-Cooler: weather sale de Shell y baja por Screens,
+ * Screen1, Header y Nav hasta CardWeather, y Screens también se lo da a TopBar. En
+ * el 5c, Dispositivo hace de Shell, BarraDeEstado de TopBar, PantallaPrincipal de
+ * Screen1, Cabecera de Header y TarjetaClima de CardWeather. */
+
+/* El clima que llega de useWeather, recortado a lo que pinta el 5c. */
+type Clima = { temperatura: number; esDeDia: boolean };
+
+/* El clima de relleno, el que se pinta si no llega el de verdad. Ya está bien. */
+const SIN_CLIMA: Clima = { temperatura: 0, esDeDia: true };
+
+export const ClimaContext = createContext<Clima>(SIN_CLIMA);
+
+/* 5c) Dispositivo — recibe el clima, como tu Shell lo recibe de useWeather, y lo
+ * enseña en la barra de estado («24°») y en la tarjeta («24 °C, de noche»). Ahora
+ * va de mano en mano, PantallaPrincipal no lo recibe, y la tarjeta enseña el de
+ * relleno. Cambia la cadena por ClimaContext. Solo Dispositivo recibe props.
+ * ¿Por qué? Con tu arreglo, ¿cuántos componentes llaman a useContext, y qué tienen
+ * en común?
+ *
+ */
+function BarraDeEstado({ clima }: { clima: Clima }) {
+  return <p>{clima.temperatura}°</p>;
+}
+
+function TarjetaClima({ clima }: { clima: Clima }) {
+  return (
+    <p>
+      {clima.temperatura} °C, de {clima.esDeDia ? "día" : "noche"}
+    </p>
+  );
+}
+
+function Cabecera({ clima = SIN_CLIMA }: { clima?: Clima }) {
+  return (
+    <header>
+      <TarjetaClima clima={clima} />
+    </header>
+  );
+}
+
+export function PantallaPrincipal() {
+  return (
+    <main>
+      <Cabecera />
+    </main>
+  );
+}
+
+export function Dispositivo({ clima }: { clima: Clima }) {
+  return (
+    <section>
+      <BarraDeEstado clima={clima} />
+      <PantallaPrincipal />
+    </section>
   );
 }
