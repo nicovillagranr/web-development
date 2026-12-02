@@ -3838,3 +3838,22 @@ lo recibe quien llama a useContext.
 - Pistas en 4 niveles con la salida literal de vitest. Banco: tarjetas 5a–5c en la pestaña 14 (con
   un `ConIdioma` para los botones), humo en jsdom OK. El archivo pasa a 404 líneas, como las
   escaleras de refuerzo de la 13.
+
+## Sesiones 1–2 dic 2026 — `14/01` ESCALERA 5a–5c CERRADA (3/3)
+
+- **5a** `Bienvenida`: lo resolviste «al azar» y pediste entenderlo. Tu porqué decía que el arreglo
+  la metía dentro del Provider (la TRAMPA otra vez). La radio y una tabla de casos no sirvieron; sí
+  sirvió el **wifi**: el Provider es el router, estar dentro es estar en la casa (se decide dónde
+  está escrito el JSX) y useContext es conectarse. Tu respuesta: «Estaba en la casa, pero no
+  conectada». Porqué reescrito: «Con mi arreglo Bienvenida consume el contexto».
+- **5b** `PaginaDeAyuda`: primero invertiste router y conexión; buscando la etiqueta
+  `<IdiomaContext value>` y la línea `useContext` los ubicaste bien. Las viñetas del porqué son
+  mi recapitulación, pegada como notas.
+- **5c** `Dispositivo`: «con el 5c entendí más que con los otros de todo el archivo». Porqué
+  correcto en lo esencial: llaman a useContext BarraDeEstado y TarjetaClima, los dos que pintan el
+  clima. Eslabón nombrado: no es por estar «más abajo» (BarraDeEstado está justo debajo de
+  Dispositivo, a la altura de PantallaPrincipal), sino porque usan el valor.
+
+### Verificación
+
+- 8/8 en el test, 0 errores de tipos, lint limpio, Prettier OK. Banco: chips 5a–5c en «Resuelto».

@@ -280,9 +280,13 @@ export function Pagina({ idioma }: { idioma: Idioma }) {
  *
  * 📌 type Idioma = "es" | "en", e IdiomaContext es createContext<Idioma>("es"):
  * los dos están justo encima, en el 5.
- * ───────────────────────────────────────────────────────────────────────────── */
-
-/* Lo que dice Bienvenida en cada idioma. Ya está bien. */
+ *
+ */
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// Creamos un objeto BIENVENIDA que mapea cada idioma a su correspondiente texto de bienvenida.
+// Usamos Record<Idioma, string> para asegurarnos de que solo se puedan usar los valores definidos en el tipo Idioma como claves.
 const BIENVENIDA: Record<Idioma, string> = { es: "Bienvenido", en: "Welcome" };
 
 /* 5a) Bienvenida — Portada la pinta dentro de un Provider de IdiomaContext, y dice
@@ -291,12 +295,19 @@ const BIENVENIDA: Record<Idioma, string> = { es: "Bienvenido", en: "Welcome" };
  * Bienvenida no recibe props. Portada ya está bien.
  * ¿Por qué? En el starter, Bienvenida está dentro de un Provider en inglés. ¿De
  * dónde saca su idioma?
- *
+ * Con el starter, Bienvenida era un componente reutilizable mal hecho, ya que es el ejemplo de ese tipo de componente que recibe prop para mostrar un mensaje.
+ * Con mi arreglo Bienvenida consume el contexto IdiomaContext para obtener el idioma actual y mostrar el mensaje de bienvenida correspondiente.
+ * Así el desarrollo de una App con muchos componentes así se vuelve más sencillo, ya que no hay que pasar props de mano en mano, y Bienvenida puede ser usado en cualquier parte de la App sin necesidad de recibir props.
  */
-export function Bienvenida({ idioma = "es" }: { idioma?: Idioma }) {
+
+// Bienvenida es un componente TSX que usa el contexto IdiomaContext para obtener el idioma actual y mostrar un mensaje de bienvenida correspondiente.
+// No recibe props, sino que depende del contexto para determinar qué mensaje mostrar.
+export function Bienvenida() {
+  const idioma = useContext(IdiomaContext);
   return <h2>{BIENVENIDA[idioma]}</h2>;
 }
 
+// Portada es un componente TSX que recibe el idioma como prop y lo provee a todos los componentes hijos a través del Provider de IdiomaContext.
 export function Portada({ idioma }: { idioma: Idioma }) {
   return (
     <IdiomaContext value={idioma}>
@@ -306,7 +317,9 @@ export function Portada({ idioma }: { idioma: Idioma }) {
     </IdiomaContext>
   );
 }
-
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 /* Lo que dice el enlace de ayuda en cada idioma. Ya está bien. */
 const AYUDA: Record<Idioma, string> = { es: "Ayuda", en: "Help" };
 
@@ -315,18 +328,24 @@ const AYUDA: Record<Idioma, string> = { es: "Ayuda", en: "Help" };
  * EnlaceDeAyuda, y el enlace del pie, al que nadie se lo pasa, dice «Ayuda» siempre.
  * MenuDeAyuda y EnlaceDeAyuda no reciben props. PaginaDeAyuda ya está bien.
  * ¿Por qué? Con tu arreglo, ¿qué componentes tocan el idioma, y cuál no se entera?
+ * El que no se entera es MenuDeAyuda porque no lo necesita
  *
+ * Cuál es la estructura de todo el drill?
+ * - PaginaDeAyuda pone el router: provee el idioma.
+ * - EnlaceDeAyuda se conecta: lee el idioma con useContext.
+ * - MenuDeAyuda ni pone router ni se conecta. Por eso no se entera, y como ya escribiste, no lo necesita.
  */
-function EnlaceDeAyuda({ idioma = "es" }: { idioma?: Idioma }) {
+
+function EnlaceDeAyuda() {
+  const idioma = useContext(IdiomaContext);
   return <a href="/ayuda">{AYUDA[idioma]}</a>;
 }
 
 function MenuDeAyuda() {
-  const idioma = useContext(IdiomaContext);
   return (
     <ul>
       <li>
-        <EnlaceDeAyuda idioma={idioma} />
+        <EnlaceDeAyuda />
       </li>
     </ul>
   );
@@ -344,18 +363,25 @@ export function PaginaDeAyuda({ idioma }: { idioma: Idioma }) {
     </IdiomaContext>
   );
 }
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 /* 💡 Es la forma de tu Smart-Cooler: weather sale de Shell y baja por Screens,
  * Screen1, Header y Nav hasta CardWeather, y Screens también se lo da a TopBar. En
  * el 5c, Dispositivo hace de Shell, BarraDeEstado de TopBar, PantallaPrincipal de
  * Screen1, Cabecera de Header y TarjetaClima de CardWeather. */
 
-/* El clima que llega de useWeather, recortado a lo que pinta el 5c. */
+// Type Clima define la estructura del objeto que representa el clima, con una temperatura numérica y un booleano que indica si es de día o de noche.
+// Ejemplo: { temperatura: 24, esDeDia: true } representa un clima de 24 grados durante el día.
 type Clima = { temperatura: number; esDeDia: boolean };
 
-/* El clima de relleno, el que se pinta si no llega el de verdad. Ya está bien. */
+// Cuando no tenemos clima, usamos este objeto de relleno.
+// Esto permite que los componentes que consumen el contexto tengan un valor por defecto y no se rompan si no hay un Provider por encima.
 const SIN_CLIMA: Clima = { temperatura: 0, esDeDia: true };
 
+// Creamos ClimaContext con un valor por defecto de SIN_CLIMA.
+// Esto permite que cualquier componente que use este contexto y no tenga un Provider por encima reciba este objeto como valor.
 export const ClimaContext = createContext<Clima>(SIN_CLIMA);
 
 /* 5c) Dispositivo — recibe el clima, como tu Shell lo recibe de useWeather, y lo
@@ -364,13 +390,15 @@ export const ClimaContext = createContext<Clima>(SIN_CLIMA);
  * relleno. Cambia la cadena por ClimaContext. Solo Dispositivo recibe props.
  * ¿Por qué? Con tu arreglo, ¿cuántos componentes llaman a useContext, y qué tienen
  * en común?
- *
+ * Con mi arreglo, los que llaman a useContext son BarraDeEstado y TarjetaClima. ¿Por qué? Porque son los componentes más abajo del esquema posible, por lo tanto necesitan consumir y mostrar al usuario el valor del contexto. Dispositivo es el único que recibe props, y es el que provee el valor del contexto a través de ClimaContext.Provider. Por eso BarraDeEstado y TarjetaClima pueden acceder al clima actual sin necesidad de recibirlo como prop.
  */
-function BarraDeEstado({ clima }: { clima: Clima }) {
+function BarraDeEstado() {
+  const clima = useContext(ClimaContext);
   return <p>{clima.temperatura}°</p>;
 }
 
-function TarjetaClima({ clima }: { clima: Clima }) {
+function TarjetaClima() {
+  const clima = useContext(ClimaContext);
   return (
     <p>
       {clima.temperatura} °C, de {clima.esDeDia ? "día" : "noche"}
@@ -378,10 +406,10 @@ function TarjetaClima({ clima }: { clima: Clima }) {
   );
 }
 
-function Cabecera({ clima = SIN_CLIMA }: { clima?: Clima }) {
+function Cabecera() {
   return (
     <header>
-      <TarjetaClima clima={clima} />
+      <TarjetaClima />
     </header>
   );
 }
@@ -396,9 +424,14 @@ export function PantallaPrincipal() {
 
 export function Dispositivo({ clima }: { clima: Clima }) {
   return (
-    <section>
-      <BarraDeEstado clima={clima} />
-      <PantallaPrincipal />
-    </section>
+    <ClimaContext.Provider value={clima}>
+      <section>
+        <BarraDeEstado />
+        <PantallaPrincipal />
+      </section>
+    </ClimaContext.Provider>
   );
 }
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

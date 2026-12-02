@@ -128,6 +128,7 @@ export function Bloque14() {
         nombre="Bienvenida"
         mirar="Pulsa Inglés: dice «Welcome». Español: «Bienvenido». Con el starter, «Bienvenido» siempre."
         campos="botones Español e Inglés · el idioma que recibe Portada · Bienvenida"
+        estado="resuelto"
       >
         <ConIdioma pintar={(idioma) => <Portada idioma={idioma} />} />
       </Tarjeta>
@@ -137,6 +138,7 @@ export function Bloque14() {
         nombre="PaginaDeAyuda"
         mirar="Pulsa Inglés: los dos enlaces dicen «Help». Con el starter, el del menú dice «Help» y el del pie, «Ayuda»."
         campos="botones Español e Inglés · el idioma que recibe PaginaDeAyuda · el enlace del menú · el del pie"
+        estado="resuelto"
       >
         <ConIdioma pintar={(idioma) => <PaginaDeAyuda idioma={idioma} />} />
       </Tarjeta>
@@ -146,6 +148,7 @@ export function Bloque14() {
         nombre="Dispositivo"
         mirar="La barra de estado dice «24°» y la tarjeta, «24 °C, de noche». Con el starter, la tarjeta enseña el clima de relleno: «0 °C, de día»."
         campos="Dispositivo con 24 °C de noche · la barra de estado · la tarjeta"
+        estado="resuelto"
       >
         <Dispositivo clima={{ temperatura: 24, esDeDia: false }} />
       </Tarjeta>
