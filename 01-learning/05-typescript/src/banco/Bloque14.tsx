@@ -51,6 +51,25 @@ function PaginaConIdioma() {
   );
 }
 
+/* Para el drill 1 del 03: la Tienda del archivo pinta el contador del drill 2, que con
+ * su starter se queda en 0. Aquí la línea de abajo enseña lo que le llega a agregar
+ * desde cada BotonAgregar. */
+function CarritoDelDrill1() {
+  const [items, setItems] = useState<string[]>([]);
+
+  return (
+    <E03.CarritoContext value={{ items, agregar: (producto) => setItems((antes) => [...antes, producto]) }}>
+      <div>
+        <E03.BotonAgregar producto="Casco" />
+        <E03.BotonAgregar producto="Luces" />
+      </div>
+      <p className="mt-3 font-mono text-[13px] text-[#86868b]">
+        agregar recibió: {items.length === 0 ? "nada todavía" : items.join(", ")}
+      </p>
+    </E03.CarritoContext>
+  );
+}
+
 export function Bloque14() {
   return (
     <>
@@ -230,10 +249,11 @@ export function Bloque14() {
       <Tarjeta
         n={1}
         nombre="ValorCarrito"
-        mirar="Pulsa «Agregar Casco»: el botón ya funciona con el starter, porque su fallo solo lo ve pnpm typecheck. El contador es el del drill 2."
-        campos="Tienda: el contador · Agregar Casco · Agregar Luces"
+        mirar="Pulsa «Agregar Casco» y «Agregar Luces»: cada botón le pasa su producto a agregar, y la línea de abajo enseña lo que recibió. Con el starter ya se veía igual: su fallo solo lo ve pnpm typecheck."
+        campos="Agregar Casco · Agregar Luces · lo que recibió agregar"
+        estado="resuelto"
       >
-        <E03.Tienda />
+        <CarritoDelDrill1 />
       </Tarjeta>
 
       <Tarjeta

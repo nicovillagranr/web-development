@@ -66,16 +66,21 @@ import { createContext, useContext, useState, type ReactNode } from "react";
 /* 1) ValorCarrito — el value del carrito: los productos y la función que agrega uno.
  * BotonAgregar llama a agregar con su producto.
  * ¿Por qué? En el starter, según su tipo, ¿qué recibe agregar?
- *
+ * El problema que había es que en la definición del type ValorCarrito la función agregar no recibía parámetro y retornaba void.
+ * Para que no choque con BotonAgregar se le tuvo que agregar el parámetro producto de tipo string a la función agregar en el type ValorCarrito.
  */
+
+// ValorCarrito es un objeto que contiene un array de items (productos) y una función agregar que recibe un producto (string) y no devuelve nada (void).
 type ValorCarrito = {
   items: string[];
-  agregar: () => void;
+  agregar: (producto: string) => void;
 };
 
+// Creamos un contexto para el carrito, inicializado en null para indicar que no hay carrito por defecto.
+// CarritoContext también acepta el type ValorCarrito, el objeto de arriba
 export const CarritoContext = createContext<ValorCarrito | null>(null);
 
-/* El hook del 02, ya escrito. */
+// hook para filtrar el valor del carrito y lanzar un error si se usa fuera del Provider
 function useCarrito(): ValorCarrito {
   const valor = useContext(CarritoContext);
   if (valor === null) throw new Error("useCarrito debe usarse dentro de <CarritoContext>");

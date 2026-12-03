@@ -3914,3 +3914,13 @@ recordatorio del 02 usa el wifi del 5a (router = Provider, conectarse = useConte
   Provider» (no lo dice: es lo que arregla la guardia).
 
 Banco: tarjetas 1–5 del 02 en «resuelto».
+
+## Sesión 3 dic 2026 — `14/03` drill 1 CERRADO (1/5)
+
+- **1** `ValorCarrito` → `agregar: (producto: string) => void`. En el chat dijo que `agregar` «no
+  acepta type»: glosario sobre su línea (parámetro `producto`, su type `string`, y el argumento de
+  `agregar(producto)`). El porqué escrito ya dice «no recibía parámetro».
+- **Banco, error del montaje:** la tarjeta 1 pintaba `Tienda`, cuyo único reflejo es el contador
+  del drill 2, que con el starter se queda en 0: al pulsar no se veía nada. Ahora la tarjeta tiene
+  sus dos botones y una línea, «agregar recibió: …», que enseña lo que le llega. Tarjeta 1 en
+  «resuelto».
