@@ -1,5 +1,8 @@
 import type { Variants } from "framer-motion";
 
+// Estas variantes están construidas para ser utilizadas en diferentes elementos del Hero, como el contenedor, los hijos y la imagen.
+// Se utilizan para animar la entrada de los elementos en la pantalla de manera secuencial y con efectos de opacidad y desplazamiento.
+
 // Variantes para el bloque de texto (staggered reveal)
 export const containerVariants: Variants = {
     hidden: {},
