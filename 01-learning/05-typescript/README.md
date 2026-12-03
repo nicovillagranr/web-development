@@ -3857,3 +3857,60 @@ lo recibe quien llama a useContext.
 ### Verificación
 
 - 8/8 en el test, 0 errores de tipos, lint limpio, Prettier OK. Banco: chips 5a–5c en «Resuelto».
+
+## Sesión 2 dic 2026 — `14/02` y `14/03` MONTADOS (0/5 y 0/5)
+
+Pediste «Montemos los siguientes archivos»: van los dos que permite el CLAUDE.md por delante. El
+recordatorio del 02 usa el wifi del 5a (router = Provider, conectarse = useContext).
+
+**14/02 — el contexto que puede faltar: null y un hook que lanza.** Anclado en el
+`useDatasetState` de Store Pulse y en tu `useCart` de Sport Mindset (sin guardia).
+
+- **TEORÍA 1** · `createContext<T | null>(null)` → **1** `UsuarioContext` (`createContext(null)`
+  saca null: TS2322 en el value; verde de mentira) · **2** `IconoCarrito` (lee `carrito.items` sin
+  comprobar null: fuera del Provider tiene que decir «0»).
+- **TEORÍA 2** · el hook que lanza → **3** `useCarrito` (devuelve el null tal cual, como tu
+  useCart) · **4** `TiendaConCarrito` (el Provider solo envuelve el catálogo: el error de tu 3 dice
+  qué falta).
+- **ARMARLO TÚ** · **5** `useFavoritos`: de `createContext()` sin nada, como tu CartContext.jsx, al
+  patrón de Store Pulse.
+
+**14/03 — un value con estado y funciones, y el Provider propio.** Anclado en tu `CartProvider`.
+
+- **TEORÍA 1** · el value con funciones → **1** `ValorCarrito` (`agregar: () => void`: TS2554 +
+  TS2322; verde de mentira) · **2** `ContadorCarrito` (copia `items.length` a un useState y se
+  congela en 0).
+- **TEORÍA 2** · el Provider propio con children → **3** `ComparadorProvider` (no recibe children:
+  TS2559 y la tienda sale en blanco) · **4** `TiendaPartida` (dos Providers, dos listas: la barra
+  no se entera).
+- **ARMARLO TÚ** · **5** `FavoritosProvider`: useState + value con `alternar` + children.
+
+### Verificación
+
+- 02: starters con señal en los cinco (1 solo en tsc; 2, 3 y 5 en tsc y test; 4 en test).
+  Soluciones en una copia, ya borrada: 5/5, 0 errores de tipos, 0 de lint. Un `TS6196` del starter
+  del 5 (`Favoritos` sin usar) se arregló dándole uso en `PaginaDeFavoritos`.
+- 03: starters con señal en los cinco (1 solo en tsc; 2 y 5 en test; 3 y 4 en tsc y test).
+  Soluciones en una copia, ya borrada: 5/5, 0 de tipos, 0 de lint. El aviso del test 3 se cambió a
+  `.not.toBeNull()`, porque con `toHaveTextContent` sobre null se perdía el mensaje.
+- Pistas en 4 niveles con los literales de tsc y vitest. Banco: secciones 02 y 03 en la pestaña 14,
+  con un `Atrapa` para los starters que lanzan; humo en jsdom OK. El 03 tiene 283 líneas, por
+  encima del techo de ~230.
+
+## Sesión 2–3 dic 2026 — `14/02` CERRADO (5/5)
+
+- **1** `UsuarioContext` → `createContext<Usuario | null>(null)`. Primero explicó su versión («el
+  molde puede ser 2 cosas»); con el mensaje de tsc delante: «Solo cabía una cosa: null».
+- **2** `IconoCarrito` → `carrito ? carrito.items.length : 0`. Porqué correcto. Su comentario de
+  `CarritoContext` dice «vacío o no existir»: null no es vacío.
+- **3** `useCarrito` → guardia con el mensaje. Añadió `carrito ? … : 0` en `ResumenCarrito`, que
+  no hace nada después de la guardia («No puede. useCarrito lo atrapa»).
+- **4** `TiendaConCarrito` → el Provider sube y envuelve cabecera y catálogo. Porqué correcto: el
+  error de su guardia y `ResumenCarrito`.
+- **5** `useFavoritos` → del `createContext()` vacío al patrón de Store Pulse. El primer porqué
+  describía su versión, no el starter; con las líneas del starter y el error delante dio con el
+  `undefined`. Preguntó si `createContext()` vale siempre `undefined`: solo el valor por defecto,
+  y solo sin Provider. Queda en su porqué que el error de `undefined` «nos dice que falta el
+  Provider» (no lo dice: es lo que arregla la guardia).
+
+Banco: tarjetas 1–5 del 02 en «resuelto».

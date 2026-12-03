@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Component, useState, type ReactNode } from "react";
 import {
   TemaContext,
   Fondo,
@@ -10,6 +10,10 @@ import {
   PaginaDeAyuda,
   Dispositivo,
 } from "../exercises/14-context-refs/exercise-01";
+/* El 02 y el 03 tienen nombres repetidos (CarritoContext, PaginaDeFavoritos): cada uno
+ * entra con su prefijo, E02.Algo y E03.Algo. */
+import * as E02 from "../exercises/14-context-refs/exercise-02";
+import * as E03 from "../exercises/14-context-refs/exercise-03";
 import { Seccion, Tarjeta } from "./piezas";
 
 /* BLOQUE 14 — `14-context-refs`. Cada archivo nuevo de la carpeta se AÑADE aquí, en el
@@ -152,8 +156,143 @@ export function Bloque14() {
       >
         <Dispositivo clima={{ temperatura: 24, esDeDia: false }} />
       </Tarjeta>
+
+      <Seccion archivo="exercise-02" titulo="El contexto que puede faltar: null y un hook que lanza." />
+
+      <Tarjeta
+        n={1}
+        nombre="UsuarioContext"
+        mirar="Arriba, dentro del Provider: «Sesión iniciada». Abajo, fuera: «Sin sesión». Con el starter ya se ve así: su fallo solo lo ve pnpm typecheck."
+        campos="AppConSesion con Nico · EstadoDeSesion sin Provider"
+        estado="resuelto"
+      >
+        <E02.AppConSesion usuario={{ nombre: "Nico" }} />
+        <E02.EstadoDeSesion />
+      </Tarjeta>
+
+      <Tarjeta
+        n={2}
+        nombre="IconoCarrito"
+        mirar="Arriba, dentro de un Provider con dos productos: «2». Abajo, fuera de cualquier Provider: «0». Con el starter, el de abajo revienta."
+        campos="IconoCarrito con casco y luces · IconoCarrito sin Provider"
+        estado="resuelto"
+      >
+        <E02.CarritoContext value={{ items: ["Casco", "Luces"] }}>
+          <E02.IconoCarrito />
+        </E02.CarritoContext>
+        <Atrapa>
+          <E02.IconoCarrito />
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={3}
+        nombre="useCarrito"
+        mirar="Arriba: «2 productos». Abajo, fuera del Provider, el error tiene que decir «useCarrito debe usarse dentro de <CarritoContext>». Con el starter, dice «Cannot read properties of null»."
+        campos="ResumenCarrito con casco y luces · ResumenCarrito sin Provider"
+        estado="resuelto"
+      >
+        <E02.CarritoContext value={{ items: ["Casco", "Luces"] }}>
+          <E02.ResumenCarrito />
+        </E02.CarritoContext>
+        <Atrapa>
+          <E02.ResumenCarrito />
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={4}
+        nombre="TiendaConCarrito"
+        mirar="«2 productos» en la cabecera, y debajo el casco y las luces. Con el starter, la tarjeta enseña el error."
+        campos="la cabecera · el catálogo"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <E02.TiendaConCarrito />
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={5}
+        nombre="useFavoritos"
+        mirar="Arriba: «3 favoritos». Abajo, fuera del Provider, el error tiene que decir «useFavoritos debe usarse dentro de <FavoritosContext>». Con el starter, dice «Cannot read properties of undefined»."
+        campos="PaginaDeFavoritos con tres ids · ListaDeFavoritos sin Provider"
+        estado="resuelto"
+      >
+        <E02.PaginaDeFavoritos ids={[4, 8, 15]} />
+        <Atrapa>
+          <E02.ListaDeFavoritos />
+        </Atrapa>
+      </Tarjeta>
+
+      <Seccion archivo="exercise-03" titulo="Un value con estado y funciones, y el Provider propio." />
+
+      <Tarjeta
+        n={1}
+        nombre="ValorCarrito"
+        mirar="Pulsa «Agregar Casco»: el botón ya funciona con el starter, porque su fallo solo lo ve pnpm typecheck. El contador es el del drill 2."
+        campos="Tienda: el contador · Agregar Casco · Agregar Luces"
+      >
+        <E03.Tienda />
+      </Tarjeta>
+
+      <Tarjeta
+        n={2}
+        nombre="ContadorCarrito"
+        mirar="Pulsa «Agregar Casco»: el contador pasa de «Carrito: 0» a «Carrito: 1». Con el starter, se queda en 0."
+        campos="Tienda: el contador · Agregar Casco · Agregar Luces"
+      >
+        <E03.Tienda />
+      </Tarjeta>
+
+      <Tarjeta
+        n={3}
+        nombre="ComparadorProvider"
+        mirar="«Comparando: 0» y dos botones; al pulsar uno, el número sube. Con el starter, la tarjeta sale vacía."
+        campos="TiendaDeBicis: la barra · Comparar Ruta · Comparar Montaña"
+      >
+        <E03.TiendaDeBicis />
+      </Tarjeta>
+
+      <Tarjeta
+        n={4}
+        nombre="TiendaPartida"
+        mirar="Pulsa «Comparar Ruta»: la barra de arriba pasa a «Comparando: 1». Con el starter, se queda en 0."
+        campos="la barra de la cabecera · Comparar Ruta · Comparar Montaña"
+      >
+        <E03.TiendaPartida />
+      </Tarjeta>
+
+      <Tarjeta
+        n={5}
+        nombre="FavoritosProvider"
+        mirar="«Favoritos: 0» y dos botones. «Guardar 7» lo guarda, sube a 1 y el botón pasa a «Quitar 7». Con el starter, la tarjeta enseña el error de useFavoritos."
+        campos="PaginaDeFavoritos: el contador · Guardar 7 · Guardar 12"
+      >
+        <Atrapa>
+          <E03.PaginaDeFavoritos />
+        </Atrapa>
+      </Tarjeta>
     </>
   );
+}
+
+/* Para los starters del 02 y el 03 que lanzan un error al pintarse: Atrapa lo recoge
+ * y lo enseña dentro de la tarjeta, en vez de tumbar la pestaña. Con el drill
+ * resuelto, en algunas tarjetas el error es justo lo que hay que ver. */
+class Atrapa extends Component<{ children: ReactNode }, { error: Error | null }> {
+  override state: { error: Error | null } = { error: null };
+
+  static getDerivedStateFromError(error: unknown) {
+    return { error: error instanceof Error ? error : new Error(String(error)) };
+  }
+
+  override render() {
+    if (this.state.error) {
+      return <p role="alert">El componente reventó: {this.state.error.message}</p>;
+    }
+    return this.props.children;
+  }
 }
 
 /* Para los peldaños 5a y 5b: los mismos dos botones del 5, para cualquier componente
