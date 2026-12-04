@@ -5,6 +5,9 @@ import {
   BotonAgregar,
   Tienda,
   TiendaDeBicis,
+  PaginaDeOfertas,
+  PaginaDeCuenta,
+  AppSportMindset,
   TiendaPartida,
   PaginaDeFavoritos,
 } from "./exercise-03";
@@ -50,6 +53,28 @@ describe("14-context-refs / exercise-03 — un value con estado y funciones, y e
 
     pulsar("Comparar Ruta");
     expect(screen.getByText(/^Comparando/)).toHaveTextContent("Comparando: 1");
+  });
+
+  it("3a) MarcoDeOfertas — pinta el título y lo que va entre sus etiquetas", () => {
+    render(<PaginaDeOfertas />);
+    expect(screen.getByRole("heading", { name: "Ofertas" })).toBeInTheDocument();
+    expect(
+      screen.queryByText("Casco con 20% de descuento"),
+      "MarcoDeOfertas tiene que pintar lo que va entre sus etiquetas",
+    ).not.toBeNull();
+  });
+
+  it("3b) SesionProvider — pinta sus children dentro del Provider", () => {
+    render(<PaginaDeCuenta />);
+    expect(screen.getByText(/^Hola/)).toHaveTextContent("Hola, Nico");
+  });
+
+  it("3c) AppSportMindset — la cabecera y el botón quedan dentro de CartProvider", () => {
+    render(<AppSportMindset />);
+    expect(screen.getByText(/^Carrito/)).toHaveTextContent("Carrito: 0");
+
+    pulsar("Agregar Casco");
+    expect(screen.getByText(/^Carrito/)).toHaveTextContent("Carrito: 1");
   });
 
   it("4) TiendaPartida — la cabecera y los botones comparten la misma lista", () => {

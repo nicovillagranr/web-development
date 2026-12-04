@@ -261,6 +261,7 @@ export function Bloque14() {
         nombre="ContadorCarrito"
         mirar="Pulsa «Agregar Casco»: el contador pasa de «Carrito: 0» a «Carrito: 1». Con el starter, se queda en 0."
         campos="Tienda: el contador · Agregar Casco · Agregar Luces"
+        estado="resuelto"
       >
         <E03.Tienda />
       </Tarjeta>
@@ -272,6 +273,40 @@ export function Bloque14() {
         campos="TiendaDeBicis: la barra · Comparar Ruta · Comparar Montaña"
       >
         <E03.TiendaDeBicis />
+      </Tarjeta>
+
+      <Tarjeta
+        n="3a"
+        nombre="MarcoDeOfertas"
+        mirar="El título «Ofertas» y, debajo, «Casco con 20% de descuento». Con el starter, solo el título."
+        campos="PaginaDeOfertas: el título · el párrafo de entre sus etiquetas"
+        estado="resuelto"
+      >
+        <E03.PaginaDeOfertas />
+      </Tarjeta>
+
+      <Tarjeta
+        n="3b"
+        nombre="SesionProvider"
+        mirar="«Hola, Nico». Con el starter, la tarjeta enseña el error de useSesion: Saludo se pinta, pero al lado del Provider."
+        campos="PaginaDeCuenta: Saludo"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <E03.PaginaDeCuenta />
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n="3c"
+        nombre="AppSportMindset"
+        mirar="«Carrito: 0», y al pulsar «Agregar Casco», «Carrito: 1». Con el starter, la tarjeta enseña el error de useCart."
+        campos="la cabecera: HeaderCart · el main: Agregar Casco"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <E03.AppSportMindset />
+        </Atrapa>
       </Tarjeta>
 
       <Tarjeta

@@ -7,6 +7,9 @@ El 1 solo sale rojo en el compilador: al ejecutar, agregar sí recibe el product
 rojos en el test, y el 3, además, en el compilador. El 4 usa tu ComparadorProvider del 3: hasta que
 arregles el 3, también da el error del 3.
 
+La escalera del 3 (3a–3c) va entre el 3 y el 4. El 3a y el 3c salen rojos en el test y en el
+compilador; el 3b, solo en el test.
+
 ---
 
 ## Drill 1 — `ValorCarrito`
@@ -144,6 +147,150 @@ Lo que va entre las etiquetas llega como children, y {children} dice dónde se p
 usa ComparadorProvider solo envuelve, como con tu CartProvider.
 
 </details>
+
+---
+
+## Peldaño 3a — `MarcoDeOfertas`
+
+<details><summary>Pista 1 — conceptual</summary>
+
+PaginaDeOfertas le pone un párrafo entre las etiquetas a MarcoDeOfertas. Mira si MarcoDeOfertas
+recibe algo.
+
+</details>
+
+<details><summary>Pista 2 — más concreta</summary>
+
+Lo que va entre las etiquetas le llega al componente como una prop más, que se llama children. Si no
+la recibe, se pierde. Recíbela, con su tipo ReactNode, y píntala debajo del título.
+
+</details>
+
+<details><summary>Pista 3 — lo que dicen el compilador y el test</summary>
+
+```
+error TS2559: Type '{ children: Element; }' has no properties in common with type 'IntrinsicAttributes'.
+```
+
+```
+AssertionError: MarcoDeOfertas tiene que pintar lo que va entre sus etiquetas: expected null not to be null
+```
+
+IntrinsicAttributes son las props que acepta cualquier componente, como key. El compilador te dice
+que le pasas children a un componente que no recibe props. Es el mismo error que daba el starter del 3.
+
+</details>
+
+<details><summary>Solución</summary>
+
+```tsx
+function MarcoDeOfertas({ children }: { children: ReactNode }) {
+  return (
+    <section>
+      <h2>Ofertas</h2>
+      {children}
+    </section>
+  );
+}
+```
+
+El párrafo llega como children, y {children} dice dónde se pinta: debajo del título.
+
+</details>
+
+## Peldaño 3b — `SesionProvider`
+
+<details><summary>Pista 1 — conceptual</summary>
+
+SesionProvider sí recibe sus children y sí los pinta. Mira dónde: si Saludo está dentro de la casa
+o en el patio.
+
+</details>
+
+<details><summary>Pista 2 — más concreta</summary>
+
+SesionContext es una etiqueta cerrada en sí misma, y {children} va al lado. Para que Saludo tenga el
+valor, {children} tiene que ir entre las etiquetas de SesionContext.
+
+</details>
+
+<details><summary>Pista 3 — lo que dice el test</summary>
+
+```
+Error: useSesion debe usarse dentro de <SesionContext>
+```
+
+El compilador calla: pintar children fuera del Provider es legal. Saludo se pinta, pero sin ningún
+SesionContext encima, y su hook lanza.
+
+</details>
+
+<details><summary>Solución</summary>
+
+```tsx
+function SesionProvider({ nombre, children }: { nombre: string; children: ReactNode }) {
+  return <SesionContext value={{ nombre }}>{children}</SesionContext>;
+}
+```
+
+Recibir children no basta: dónde lo pintas decide si queda dentro del Provider o al lado.
+
+</details>
+
+## Peldaño 3c — `AppSportMindset`
+
+<details><summary>Pista 1 — conceptual</summary>
+
+CartProvider está bien: recibe children y los pinta dentro de CartContext. Mira qué le pone
+AppSportMindset entre sus etiquetas.
+
+</details>
+
+<details><summary>Pista 2 — más concreta</summary>
+
+`<CartProvider />` es una etiqueta cerrada en sí misma: no le pone nada dentro. La cabecera y el
+main van al lado, fuera del Provider. Tienen que ir entre sus etiquetas, como en tu App.jsx.
+
+</details>
+
+<details><summary>Pista 3 — lo que dicen el compilador y el test</summary>
+
+```
+error TS2741: Property 'children' is missing in type '{}' but required in type '{ children: ReactNode; }'.
+```
+
+```
+Error: useCart debe usarse dentro de <CartProvider>
+```
+
+Es el error del 3 al revés. Allí le dabas children a un componente que no los pedía; aquí
+CartProvider los pide y no le das ninguno.
+
+</details>
+
+<details><summary>Solución</summary>
+
+```tsx
+export function AppSportMindset() {
+  return (
+    <CartProvider>
+      <header>
+        <HeaderCart />
+      </header>
+      <main>
+        <DetailsProduct producto="Casco" />
+      </main>
+    </CartProvider>
+  );
+}
+```
+
+Lo que escribes entre las etiquetas de CartProvider es su children. Es lo que hace tu App.jsx con el
+Header y las rutas.
+
+</details>
+
+---
 
 ## Drill 4 — `TiendaPartida`
 

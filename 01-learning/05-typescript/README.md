@@ -3924,3 +3924,39 @@ Banco: tarjetas 1–5 del 02 en «resuelto».
   del drill 2, que con el starter se queda en 0: al pulsar no se veía nada. Ahora la tarjeta tiene
   sus dos botones y una línea, «agregar recibió: …», que enseña lo que le llega. Tarjeta 1 en
   «resuelto».
+
+## Sesión 4 dic 2026 — `14/03`: drill 2 CERRADO y ESCALERA 3a–3c MONTADA (0/3)
+
+- **2** `ContadorCarrito` → pinta `items.length` directo. El primer porqué escrito decía que no
+  recibía la actualización y que se arregló «suscribiéndolo»: con el starter y su versión lado a
+  lado contestó «Quité el useState, que guardaba una copia congelada». Antes, en el chat, creyó que
+  el fallo era que el useState «no tiene función de seteo»: se le enseñó que con setter sigue en 0,
+  porque nadie lo llama.
+- **3** `ComparadorProvider` → resuelto en verde, pero sin porqué: «No entendí lo que hice.
+  Necesito una escalera», «¿qué parte me tiene estancado? Todo». Queda ABIERTO.
+- **ESCALERA 3a–3c**, entre el 3 y el 4, una pieza de children por peldaño: **3a**
+  `MarcoDeOfertas` (no recibe children: el mismo TS2559 del 3, sin contexto) · **3b**
+  `SesionProvider` (recibe children y los pinta al lado del Provider: solo test) · **3c**
+  `AppSportMindset` (la forma de su App.jsx con sus nombres, CartProvider, HeaderCart y
+  DetailsProduct: `<CartProvider />` cerrado y lo demás al lado; TS2741 + test). Analogía: la casa
+  con el router dentro, children = las habitaciones, {children} = dónde las construye.
+- Verificación: señal en los tres starters; soluciones en una copia, ya borrada (6/8, el 4 y el 5
+  siguen en starter; 0 de tipos, 0 de lint). El error del 3b nombra `<SesionContext>` y no
+  `<SesionProvider>`, porque Saludo sí está escrito entre las etiquetas de SesionProvider. Pistas en
+  4 niveles con los literales. Banco: tarjetas 3a–3c (3b y 3c con `Atrapa`) y la del 2 en
+  «resuelto». El archivo queda en 449 líneas, por encima del techo de ~230.
+
+## Sesión 4 dic 2026 (tarde) — `14/03`: ESCALERA 3a–3c CERRADA (3/3)
+
+- **3a** `MarcoDeOfertas` → recibe `children: ReactNode` y lo pinta bajo el h2. Su porqué decía que
+  no se renderiza «porque no se pasa como children»: sí se pasa (TS2559 dice `{ children: Element }`);
+  lo que faltaba era recibirlo. Es la mitad que el 3c pone al revés.
+- **3b** `SesionProvider` → `{children}` entre las etiquetas del Provider. Porqué correcto en el
+  chat («el contexto no envolvía al children»); la línea libre seguía vacía y se le dio su texto para
+  pegar. Usó `SesionContext.Provider` (forma vieja, su hábito de Sport Mindset): avisado, sin bloquear.
+- **3c** `AppSportMindset` → `CartProvider` envuelve el header y el main. Porqué en el chat: «no
+  rodear los componentes con el provider es no pasarles nada de contexto» ✔, pero dijo que la
+  etiqueta «no cerraba»: sí cerraba, en el mismo `/>`, y por eso entre sus etiquetas no había nada.
+  Pegó su texto con esa corrección.
+- Test 6/8 (el 4 y el 5 sin empezar), 0 de tipos en el 03, 0 de lint. Banco: tarjetas 3a–3c en
+  «resuelto». Queda ABIERTO el porqué del drill 3: la escalera se montó para volver a él.
