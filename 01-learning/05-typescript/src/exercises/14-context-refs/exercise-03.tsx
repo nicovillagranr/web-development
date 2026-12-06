@@ -419,15 +419,20 @@ export function TiendaPartida() {
  * ▸ ARMARLO TÚ — tu CartProvider, en pequeño
  * ───────────────────────────────────────────────────────────────────────────── */
 
-/* Los favoritos del 5 y su hook. Ya están bien. */
+// Objeto tipo molde que contiene un array de ids (números) y una función alternar que recibe un id (número) y no devuelve nada (void).
 type ValorFavoritos = {
   ids: number[];
   alternar: (id: number) => void;
 };
 
+// Creamos un contexto para los favoritos, inicializado en null para indicar que no hay favoritos por defecto. Este contexto sólo acepta el tipo ValorFavoritos.
 const FavoritosContext = createContext<ValorFavoritos | null>(null);
 
+// Función que recibe el valor del contexto de favoritos y lanza un error si se usa fuera del Provider. El resultado que sale de aquí nunca será null.
 function useFavoritos(): ValorFavoritos {
+  // Esta línea qué hace?
+  // Esta línea obtiene el valor del contexto de favoritos usando el hook useContext.
+  // Si el valor es null, significa que el hook se está usando fuera del FavoritosProvider, y se lanza un error. Si no es null, se devuelve el valor del contexto.
   const valor = useContext(FavoritosContext);
   if (valor === null) {
     throw new Error("useFavoritos debe usarse dentro de <FavoritosProvider>");
@@ -441,12 +446,36 @@ function useFavoritos(): ValorFavoritos {
  * están bien.
  * ¿Por qué? Con tu arreglo, ¿dónde vive la lista de ids, y cómo le llega a
  * BotonFavorito?
- *
+ * El starter no recibía children, así que no los podía pintar. Y el return, <ComparadorContext value={valor} />, se cerraba en sí mismo: no envolvía a nadie, y el estado no le llegaba a ningún hijo.
+ * La lógica de valor estaba bien: el arreglo solo necesitaba tocar la primera línea y el return.
  */
+
+// Función que recibe su children como prop y maneja el estado de los ids de favoritos, proporcionando el contexto a sus hijos.
 export function FavoritosProvider({ children }: { children: ReactNode }) {
-  return children;
+  // Seteamos el estado inicial de ids como un array vacío de números.
+  const [ids, setIds] = useState<number[]>([]);
+
+  // Qué hace esta función paso a paso:
+  // 1. Recibe un id (número) como parámetro.
+  // 2. Llama a setIds para actualizar el estado de ids.
+  // 3. Dentro de setIds, se obtiene el estado anterior (prevIds).
+  // 4. Se verifica si prevIds incluye el id recibido.
+  //    - Si lo incluye, se filtra el array para eliminar ese id y se devuelve el nuevo array.
+  //    - Si no lo incluye, se crea un nuevo array agregando el id al final del array anterior y se devuelve.
+  const alternar = (id: number) => {
+    setIds((prevIds) => {
+      if (prevIds.includes(id)) {
+        return prevIds.filter((itemId) => itemId !== id);
+      } else {
+        return [...prevIds, id];
+      }
+    });
+  };
+
+  return <FavoritosContext.Provider value={{ ids, alternar }}>{children}</FavoritosContext.Provider>;
 }
 
+// Componente que utiliza el hook useFavoritos para obtener los ids de favoritos del contexto y renderizar la cantidad de favoritos.
 function ContadorFavoritos() {
   const { ids } = useFavoritos();
   return <p>Favoritos: {ids.length}</p>;

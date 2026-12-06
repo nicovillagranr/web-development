@@ -271,6 +271,7 @@ export function Bloque14() {
         nombre="ComparadorProvider"
         mirar="«Comparando: 0» y dos botones; al pulsar uno, el número sube. Con el starter, la tarjeta sale vacía."
         campos="TiendaDeBicis: la barra · Comparar Ruta · Comparar Montaña"
+        estado="resuelto"
       >
         <E03.TiendaDeBicis />
       </Tarjeta>
@@ -314,6 +315,7 @@ export function Bloque14() {
         nombre="TiendaPartida"
         mirar="Pulsa «Comparar Ruta»: la barra de arriba pasa a «Comparando: 1». Con el starter, se queda en 0."
         campos="la barra de la cabecera · Comparar Ruta · Comparar Montaña"
+        estado="resuelto"
       >
         <E03.TiendaPartida />
       </Tarjeta>
@@ -323,6 +325,7 @@ export function Bloque14() {
         nombre="FavoritosProvider"
         mirar="«Favoritos: 0» y dos botones. «Guardar 7» lo guarda, sube a 1 y el botón pasa a «Quitar 7». Con el starter, la tarjeta enseña el error de useFavoritos."
         campos="PaginaDeFavoritos: el contador · Guardar 7 · Guardar 12"
+        estado="resuelto"
       >
         <Atrapa>
           <E03.PaginaDeFavoritos />

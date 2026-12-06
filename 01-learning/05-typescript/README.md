@@ -3960,3 +3960,23 @@ Banco: tarjetas 1–5 del 02 en «resuelto».
   Pegó su texto con esa corrección.
 - Test 6/8 (el 4 y el 5 sin empezar), 0 de tipos en el 03, 0 de lint. Banco: tarjetas 3a–3c en
   «resuelto». Queda ABIERTO el porqué del drill 3: la escalera se montó para volver a él.
+
+## Sesión 6 dic 2026 — `14/03` CERRADO (5/5)
+
+- **Corrección de la entrada anterior:** el commit `085b9` ya llevaba el drill 4 resuelto, con su
+  porqué. Lo terminó entre el último test y el commit, y no se volvió a correr el test antes de subir.
+  El mensaje del commit y la entrada del 4 dic dicen que el 4 estaba sin empezar.
+- **4** `TiendaPartida` → un solo ComparadorProvider envuelve el header y el main. Porqué: «dos
+  listas» ✔, pero su primera frase describe el arreglo, no el starter: en el starter había dos
+  `<ComparadorProvider>`, uno dentro de cada uno, y cada uno con su propio useState.
+- **5** `FavoritosProvider` (ARMARLO TÚ) → `useState<number[]>([])` + alternar con includes,
+  filter y spread, escrito por él entero. Porqué correcto: la lista vive en el estado del Provider y
+  llega a BotonFavorito por el contexto, con useFavoritos. Usó `.Provider` otra vez. Su comentario
+  de FavoritosContext dice que null indica «que no hay favoritos»: null es que no hay Provider; «sin
+  favoritos» es el `[]` del useState (tercera vez).
+- **3** `ComparadorProvider` → tras la escalera, contestado en el chat comparando starter y arreglo:
+  el return `<ComparadorContext value={valor} />` «no está cumpliendo su responsabilidad: envolver a
+  sus hijos» y la primera línea «no recibía children, así que no los podía pintar». Dijo también que
+  la lógica del starter era «demasiado redundante»: no lo era; su `agregarModelo` arma el mismo
+  `comparar`, y el fallo estaba solo en esas dos líneas.
+- 8/8, 0 de tipos en el 03, 0 de lint. Banco: tarjetas 1–5 y 3a–3c en «resuelto».
