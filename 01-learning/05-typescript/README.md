@@ -3980,3 +3980,33 @@ Banco: tarjetas 1–5 del 02 en «resuelto».
   la lógica del starter era «demasiado redundante»: no lo era; su `agregarModelo` arma el mismo
   `comparar`, y el fallo estaba solo en esas dos líneas.
 - 8/8, 0 de tipos en el 03, 0 de lint. Banco: tarjetas 1–5 y 3a–3c en «resuelto».
+
+## Sesión 6 dic 2026 (tarde) — `14/04` y `14/05` MONTADOS (0/6 y 0/5)
+
+Pidió montar el 4 y el 5 «con una distinción: darme el espacio en el archivo 4 de reforzar el drill
+5 del archivo 3». Eligió el refuerzo **al principio del 04**, con el tema del 04 detrás (sabiendo
+que el archivo queda más denso), y reforzar **todo el drill, en otras formas**. El temario no se
+corre.
+
+- **14/04 — el Provider propio, otra vez, y la carga en el contexto** (372 líneas, por encima del
+  techo de ~230 por el repaso). REPASO 1–3, el FavoritosProvider con otros datos y cada vez con menos
+  ayuda: **1** `FiltrosProvider` (alternar categorías; el enunciado dice cómo cambia la lista) ·
+  **2** `CarritoProvider` (agregar, quitar y vaciar; solo lo que se ve) · **3**
+  `ComparadorProvider` (escribe también el contexto y el hook; el starter devuelve una lista fija).
+  TEORÍA, anclada en el DatasetProvider y la StorePage de Store Pulse: **4** `EstanteDeProductos`
+  (lee productos sin preguntar la fase: TS2339 + test) · **5** `CatalogoProvider` (el useState
+  empieza en null y el hook cree que falta el Provider: solo test) · ARMARLO TÚ **6**
+  `SemanaProvider` (su DatasetProvider en pequeño, cargar se llama una vez). El 3 y el 5 apuntan a su
+  confusión de null = «vacío» (en el contexto, null = no hay Provider).
+- **14/05 — el ref como caja** (213 líneas), anclado en el handleNextRef del WizardModal de
+  Smart-Cooler: **1** `EnvioSinRepetir` (useRef(null) sin tipo: solo TS2322, pasa el test) · **2**
+  `BuscadorConEspera` (let en vez de ref: busca una vez por tecla; lint react-hooks/immutability) ·
+  **3** `ContadorDeAperturas` (pinta ref.current: no repinta; lint react-hooks/refs) · **4**
+  `AsistenteDeAlta` (listener con [] y avanzar vieja; el test exige un solo registro, así que meter
+  avanzar en las deps no vale) · ARMARLO TÚ **5** `PuertaAbierta` (id del intervalo en un ref,
+  segundos en un useState, limpieza al desmontar).
+- Verificación: soluciones en una copia, ya borrada (6/6 y 5/5, 0 de tipos, 0 de lint); señal en los
+  11 starters; la variante «avanzar en las deps» falla el 4 con su mensaje; verificar.sh sin
+  problemas salvo las 372 líneas del 04; prueba de humo del banco con los starters puestos. Pistas en
+  4 niveles con los literales. Banco: secciones 04 y 05 (E04/E05, cargas de mentira de 1,5 s y
+  «Volver a cargar»).

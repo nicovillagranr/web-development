@@ -10,10 +10,12 @@ import {
   PaginaDeAyuda,
   Dispositivo,
 } from "../exercises/14-context-refs/exercise-01";
-/* El 02 y el 03 tienen nombres repetidos (CarritoContext, PaginaDeFavoritos): cada uno
- * entra con su prefijo, E02.Algo y E03.Algo. */
+/* Del 02 en adelante hay nombres repetidos (CarritoContext, PaginaDeFavoritos,
+ * ComparadorProvider): cada uno entra con su prefijo, E02.Algo, E03.Algo, E04.Algo… */
 import * as E02 from "../exercises/14-context-refs/exercise-02";
 import * as E03 from "../exercises/14-context-refs/exercise-03";
+import * as E04 from "../exercises/14-context-refs/exercise-04";
+import * as E05 from "../exercises/14-context-refs/exercise-05";
 import { Seccion, Tarjeta } from "./piezas";
 
 /* BLOQUE 14 — `14-context-refs`. Cada archivo nuevo de la carpeta se AÑADE aquí, en el
@@ -331,11 +333,138 @@ export function Bloque14() {
           <E03.PaginaDeFavoritos />
         </Atrapa>
       </Tarjeta>
+
+      <Seccion archivo="exercise-04" titulo="El Provider propio, otra vez, y la carga en el contexto." />
+
+      <Tarjeta
+        n={1}
+        nombre="FiltrosProvider"
+        mirar="«Filtros: ninguno» y tres botones. «Ruta» y «Urbana» se suman al resumen, y pulsar «Ruta» otra vez lo quita. Con el starter, la tarjeta enseña el error de useFiltros."
+        campos="PaginaDeFiltros: el resumen · Ruta · Montaña · Urbana"
+      >
+        <Atrapa>
+          <E04.PaginaDeFiltros />
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={2}
+        nombre="CarritoProvider"
+        mirar="«Carrito: vacío». Los botones agregan y quitan cada producto, y «Vaciar» lo deja vacío otra vez. Con el starter, la tarjeta enseña el error de useCarrito."
+        campos="PaginaDelCarrito: el resumen · Agregar y Quitar Casco · Agregar y Quitar Luces · Vaciar"
+      >
+        <Atrapa>
+          <E04.PaginaDelCarrito />
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={3}
+        nombre="ComparadorProvider"
+        mirar="Arriba, la tienda: «Comparar Ruta» dos veces la añade una sola vez, y «Limpiar» vuelve a «nada». Abajo, la barra sola, sin Provider: tiene que enseñar el error de useComparador. Con el starter, nada cambia y la barra sola dice «Comparando: nada»."
+        campos="TiendaConComparador · BarraComparador sin Provider"
+      >
+        <E04.TiendaConComparador />
+        <div className="mt-4">
+          <Atrapa>
+            <E04.BarraComparador />
+          </Atrapa>
+        </div>
+      </Tarjeta>
+
+      <Tarjeta
+        n={4}
+        nombre="EstanteDeProductos"
+        mirar="El mismo estante en las tres fases: «Cargando…», el mensaje en rojo y la lista. Con el starter, los dos primeros revientan."
+        campos="fase cargando · fase error · fase listo"
+      >
+        <EstanteEnTresFases />
+      </Tarjeta>
+
+      <Tarjeta
+        n={5}
+        nombre="CatalogoProvider"
+        mirar="«Fase: cargando» durante un segundo y medio, y después «Fase: listo». «Volver a cargar» lo repite. Con el starter, la tarjeta enseña el error de useCatalogo."
+        campos="CatalogoProvider con AvisoDeFase · Volver a cargar"
+      >
+        <ConRecarga>
+          <Atrapa>
+            <E04.CatalogoProvider cargar={cargarCatalogo}>
+              <E04.AvisoDeFase />
+            </E04.CatalogoProvider>
+          </Atrapa>
+        </ConRecarga>
+      </Tarjeta>
+
+      <Tarjeta
+        n={6}
+        nombre="SemanaProvider"
+        mirar="Con red: «Cargando…» y, al segundo y medio, «Pedidos: 1240» y «Mejor día: 310». Sin red: el mensaje de error en rojo. Con el starter, las dos enseñan el error de useSemana."
+        campos="PaginaDeLaSemana con red · sin red · Volver a cargar"
+      >
+        <ConRecarga>
+          <p className="font-mono text-[13px] text-[#86868b]">con red</p>
+          <Atrapa>
+            <E04.PaginaDeLaSemana cargar={cargarSemana} />
+          </Atrapa>
+          <p className="mt-4 font-mono text-[13px] text-[#86868b]">sin red</p>
+          <Atrapa>
+            <E04.PaginaDeLaSemana cargar={cargarSemanaSinRed} />
+          </Atrapa>
+        </ConRecarga>
+      </Tarjeta>
+
+      <Seccion archivo="exercise-05" titulo="El ref como caja: un valor que sobrevive sin repintar." />
+
+      <Tarjeta
+        n={1}
+        nombre="EnvioSinRepetir"
+        mirar="Escribe y pulsa «Enviar» dos veces: la línea de abajo lo apunta una sola vez. Ya funciona con el starter: el fallo está en los tipos, y lo enseña pnpm typecheck."
+        campos="el campo Mensaje · Enviar · enviados"
+      >
+        <EnvioConRegistro />
+      </Tarjeta>
+
+      <Tarjeta
+        n={2}
+        nombre="BuscadorConEspera"
+        mirar="Escribe rápido «casco»: medio segundo después, la línea de abajo apunta una sola búsqueda. Con el starter, apunta una por cada letra."
+        campos="el campo Buscar · búsquedas"
+      >
+        <BuscadorConRegistro />
+      </Tarjeta>
+
+      <Tarjeta
+        n={3}
+        nombre="ContadorDeAperturas"
+        mirar="«Aperturas: 0», y cada «Abrir puerta» suma uno. Con el starter se queda en 0."
+        campos="el contador · Abrir puerta"
+      >
+        <E05.ContadorDeAperturas />
+      </Tarjeta>
+
+      <Tarjeta
+        n={4}
+        nombre="AsistenteDeAlta"
+        mirar="Escribe un nombre en el campo y pulsa Enter: «Paso 2». Con el campo vacío, Enter no avanza. Con el starter, se queda en «Paso 1» aunque escribas."
+        campos="el paso · el campo Nombre del producto"
+      >
+        <E05.AsistenteDeAlta />
+      </Tarjeta>
+
+      <Tarjeta
+        n={5}
+        nombre="PuertaAbierta"
+        mirar="«Abrir» cuenta los segundos, pulsarlo otra vez no acelera la cuenta, y «Cerrar» la deja quieta en el último número. Con el starter, nada se mueve."
+        campos="el contador · Abrir · Cerrar"
+      >
+        <E05.PuertaAbierta />
+      </Tarjeta>
     </>
   );
 }
 
-/* Para los starters del 02 y el 03 que lanzan un error al pintarse: Atrapa lo recoge
+/* Para los starters del 02 al 04 que lanzan un error al pintarse: Atrapa lo recoge
  * y lo enseña dentro de la tarjeta, en vez de tumbar la pestaña. Con el drill
  * resuelto, en algunas tarjetas el error es justo lo que hay que ver. */
 class Atrapa extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -370,6 +499,99 @@ function ConIdioma({ pintar }: { pintar: (idioma: "es" | "en") => ReactNode }) {
       </div>
       <p className="mt-3 font-mono text-[13px] text-[#86868b]">Idioma que recibe: {idioma}</p>
       <div className="mt-2 text-[#2997ff]">{pintar(idioma)}</div>
+    </div>
+  );
+}
+
+/* Para los drills 5 y 6 del 04: cargas de mentira, con un segundo y medio de espera
+ * para que se vea la fase «cargando». Van fuera de los componentes para que no
+ * cambien en cada render: el useEffect del Provider las tiene en sus deps. */
+function cargarCatalogo() {
+  return new Promise<string[]>((resolver) => setTimeout(() => resolver(["Casco", "Luces", "Candado"]), 1500));
+}
+
+function cargarSemana() {
+  return new Promise<number[]>((resolver) =>
+    setTimeout(() => resolver([120, 310, 95, 180, 240, 205, 90]), 1500),
+  );
+}
+
+function cargarSemanaSinRed() {
+  return new Promise<number[]>((_, rechazar) => setTimeout(() => rechazar(new Error("sin red")), 1500));
+}
+
+/* Para los drills 5 y 6 del 04: «Volver a cargar» monta de nuevo lo que envuelve, así
+ * que la carga empieza otra vez desde «cargando». */
+function ConRecarga({ children }: { children: ReactNode }) {
+  const [vez, setVez] = useState(0);
+
+  return (
+    <div>
+      <div key={vez}>{children}</div>
+      <button type="button" className="mt-4" onClick={() => setVez((antes) => antes + 1)}>
+        Volver a cargar
+      </button>
+    </div>
+  );
+}
+
+/* Para el drill 4 del 04: el mismo EstanteDeProductos con el catálogo en cada una de
+ * sus tres fases. Cada uno va en su Atrapa: con el starter, los dos primeros revientan. */
+function EstanteEnTresFases() {
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="font-mono text-[13px] text-[#86868b]">fase: cargando</p>
+        <Atrapa>
+          <E04.CatalogoContext value={{ fase: "cargando" }}>
+            <E04.EstanteDeProductos />
+          </E04.CatalogoContext>
+        </Atrapa>
+      </div>
+      <div>
+        <p className="font-mono text-[13px] text-[#86868b]">fase: error</p>
+        <Atrapa>
+          <E04.CatalogoContext value={{ fase: "error", mensaje: "Sin conexión" }}>
+            <E04.EstanteDeProductos />
+          </E04.CatalogoContext>
+        </Atrapa>
+      </div>
+      <div>
+        <p className="font-mono text-[13px] text-[#86868b]">fase: listo</p>
+        <Atrapa>
+          <E04.CatalogoContext value={{ fase: "listo", productos: ["Casco", "Luces", "Candado"] }}>
+            <E04.EstanteDeProductos />
+          </E04.CatalogoContext>
+        </Atrapa>
+      </div>
+    </div>
+  );
+}
+
+/* Para el drill 1 del 05: la línea de abajo apunta cada texto que llega a enviar. */
+function EnvioConRegistro() {
+  const [enviados, setEnviados] = useState<string[]>([]);
+
+  return (
+    <div>
+      <E05.EnvioSinRepetir enviar={(texto) => setEnviados((antes) => [...antes, texto])} />
+      <p className="mt-3 font-mono text-[13px] text-[#86868b]">
+        enviados: {enviados.length === 0 ? "nada todavía" : enviados.join(" · ")}
+      </p>
+    </div>
+  );
+}
+
+/* Para el drill 2 del 05: la línea de abajo apunta cada búsqueda que se lanza. */
+function BuscadorConRegistro() {
+  const [busquedas, setBusquedas] = useState<string[]>([]);
+
+  return (
+    <div>
+      <E05.BuscadorConEspera buscar={(texto) => setBusquedas((antes) => [...antes, texto])} />
+      <p className="mt-3 font-mono text-[13px] text-[#86868b]">
+        búsquedas: {busquedas.length === 0 ? "ninguna todavía" : busquedas.join(" · ")}
+      </p>
     </div>
   );
 }

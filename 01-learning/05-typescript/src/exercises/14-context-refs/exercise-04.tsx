@@ -1,0 +1,372 @@
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+/* =============================================================================
+ * EJERCICIO 04 — el Provider propio, otra vez, y la carga en el contexto · bloque 14
+ *
+ * 📌 RECORDATORIO — del 03: el Provider propio guarda el estado con useState,
+ * reparte en un solo value el estado y sus funciones, y pinta {children} dentro del
+ * contexto. Del 13: una carga pasa por cargando, listo o error.
+ *
+ * 🎯 OBJETIVOS
+ * · Armar un Provider propio entero, con otros datos y cada vez con menos ayuda.
+ * · Repartir el estado de una carga como unión discriminada.
+ * · Preguntar la fase antes de leer los datos.
+ *
+ * 🟢 CONTEXTO — Tu DatasetProvider de Store Pulse pide los datos de la semana una
+ * vez y reparte en qué punto va la carga: loading, error o ready (datasetContext.ts).
+ * StorePage pregunta el status antes de tocar el dataset (StorePage.tsx, l.37-40).
+ * Aquí el Provider recibe por prop la función que carga, cargar, en vez de llamar a
+ * getDataSource(): así el test y el banco deciden qué responde.
+ *
+ * 🗺️ MAPA
+ * REPASO · tu FavoritosProvider del 03, en otras formas → drills 1–3
+ * TEORÍA · el estado de carga en el contexto → drills 4–5
+ * ARMARLO TÚ → drill 6
+ *
+ * ▸ 6 drills en orden. Prohibidos el tipo any, as, el ! de «confía en mí» (x!) y
+ * los eslint-disable.
+ * pnpm test:run src/exercises/14-context-refs/exercise-04.test.tsx
+ * pnpm typecheck · pnpm lint
+ *
+ * Los starters están rotos a propósito: ejecuta los tres comandos. Contesta cada
+ * ¿Por qué? en la línea libre de debajo.
+ * Pistas: exercise-04.pistas.md. Drills 1–6: banco, pestaña 14.
+ * ============================================================================= */
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ▸ REPASO — tu FavoritosProvider del 03, en otras formas
+ *
+ * Los tres son tu drill 5 del 03 con otros datos, y cada uno con menos ayuda: el 1
+ * te dice cómo cambia la lista, el 2 solo lo que se ve, y en el 3 escribes también
+ * el contexto y el hook.
+ *
+ * ⚠️ TRAMPA — la lista nueva se arma a partir de la de antes, sin tocarla: push y
+ * splice cambian la misma lista, y React no ve el cambio.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* Los filtros del 1. Su contexto, su hook y quien los lee ya están bien. */
+type ValorFiltros = {
+  marcadas: string[];
+  alternar: (categoria: string) => void;
+};
+
+const FiltrosContext = createContext<ValorFiltros | null>(null);
+
+function useFiltros(): ValorFiltros {
+  const valor = useContext(FiltrosContext);
+  if (valor === null) throw new Error("useFiltros debe usarse dentro de <FiltrosProvider>");
+  return valor;
+}
+
+/* 1) FiltrosProvider — guarda las categorías marcadas del catálogo, sin ninguna al
+ * empezar, y reparte marcadas y alternar: alternar(categoria) la añade si no está y
+ * la quita si está. Pinta lo que envuelve.
+ * ¿Por qué? BotonDeCategoria no recibe marcadas por props. Con tu arreglo, ¿cómo
+ * sabe si su categoría está marcada?
+ *
+ */
+export function FiltrosProvider({ children }: { children: ReactNode }) {
+  return children;
+}
+
+function ResumenDeFiltros() {
+  const { marcadas } = useFiltros();
+  return <p>Filtros: {marcadas.length === 0 ? "ninguno" : marcadas.join(", ")}</p>;
+}
+
+function BotonDeCategoria({ categoria }: { categoria: string }) {
+  const { marcadas, alternar } = useFiltros();
+  return (
+    <button type="button" aria-pressed={marcadas.includes(categoria)} onClick={() => alternar(categoria)}>
+      {categoria}
+    </button>
+  );
+}
+
+export function PaginaDeFiltros() {
+  return (
+    <FiltrosProvider>
+      <ResumenDeFiltros />
+      <BotonDeCategoria categoria="Ruta" />
+      <BotonDeCategoria categoria="Montaña" />
+      <BotonDeCategoria categoria="Urbana" />
+    </FiltrosProvider>
+  );
+}
+
+/* El carrito del 2. Su contexto, su hook y quien lo lee ya están bien. */
+type ValorCarrito = {
+  productos: string[];
+  agregar: (producto: string) => void;
+  quitar: (producto: string) => void;
+  vaciar: () => void;
+};
+
+const CarritoContext = createContext<ValorCarrito | null>(null);
+
+function useCarrito(): ValorCarrito {
+  const valor = useContext(CarritoContext);
+  if (valor === null) throw new Error("useCarrito debe usarse dentro de <CarritoProvider>");
+  return valor;
+}
+
+/* 2) CarritoProvider — el carrito de tu Sport Mindset: empieza vacío, «Agregar» suma
+ * el producto, «Quitar» lo saca y «Vaciar» los saca todos. Pinta lo que envuelve.
+ * ¿Por qué? Con tu arreglo, ¿cuál de las tres funciones no necesita la lista de
+ * antes, y por qué?
+ *
+ */
+export function CarritoProvider({ children }: { children: ReactNode }) {
+  return children;
+}
+
+function ResumenDelCarrito() {
+  const { productos } = useCarrito();
+  return <p>Carrito: {productos.length === 0 ? "vacío" : productos.join(", ")}</p>;
+}
+
+function FilaDeProducto({ producto }: { producto: string }) {
+  const { agregar, quitar } = useCarrito();
+  return (
+    <div>
+      <button type="button" onClick={() => agregar(producto)}>
+        Agregar {producto}
+      </button>
+      <button type="button" onClick={() => quitar(producto)}>
+        Quitar {producto}
+      </button>
+    </div>
+  );
+}
+
+function BotonVaciar() {
+  const { vaciar } = useCarrito();
+  return (
+    <button type="button" onClick={vaciar}>
+      Vaciar
+    </button>
+  );
+}
+
+export function PaginaDelCarrito() {
+  return (
+    <CarritoProvider>
+      <ResumenDelCarrito />
+      <FilaDeProducto producto="Casco" />
+      <FilaDeProducto producto="Luces" />
+      <BotonVaciar />
+    </CarritoProvider>
+  );
+}
+
+/* El comparador del 3. Su tipo y quien lo lee ya están bien. */
+type ValorComparador = {
+  modelos: string[];
+  comparar: (modelo: string) => void;
+  limpiar: () => void;
+};
+
+/* 3) ComparadorProvider — esta vez escribes también su contexto, que arranca en
+ * null, y useComparador, que lanza «useComparador debe usarse dentro de
+ * <ComparadorProvider>» si falta el Provider. Empieza sin modelos; comparar(modelo)
+ * lo añade si no está, y limpiar() los quita todos. Ahora el hook devuelve una lista
+ * fija y nada cambia.
+ * ¿Por qué? ¿Por qué el contexto arranca en null, y no en una lista vacía?
+ *
+ */
+function useComparador(): ValorComparador {
+  return { modelos: [], comparar: () => {}, limpiar: () => {} };
+}
+
+export function ComparadorProvider({ children }: { children: ReactNode }) {
+  return children;
+}
+
+export function BarraComparador() {
+  const { modelos } = useComparador();
+  return <p>Comparando: {modelos.length === 0 ? "nada" : modelos.join(", ")}</p>;
+}
+
+function BotonComparar({ modelo }: { modelo: string }) {
+  const { comparar } = useComparador();
+  return (
+    <button type="button" onClick={() => comparar(modelo)}>
+      Comparar {modelo}
+    </button>
+  );
+}
+
+function BotonLimpiar() {
+  const { limpiar } = useComparador();
+  return (
+    <button type="button" onClick={limpiar}>
+      Limpiar
+    </button>
+  );
+}
+
+export function TiendaConComparador() {
+  return (
+    <ComparadorProvider>
+      <BarraComparador />
+      <BotonComparar modelo="Ruta" />
+      <BotonComparar modelo="Montaña" />
+      <BotonLimpiar />
+    </ComparadorProvider>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ▸ TEORÍA — el estado de carga en el contexto
+ *
+ * DEFINICIÓN
+ * El Provider pide los datos una vez, en un efecto, y reparte en qué fase va la
+ * carga: cargando, error o listo, como unión discriminada. Todos los que leen el
+ * contexto ven la misma fase, y cada uno la pregunta antes de tocar los datos.
+ *
+ * SINTAXIS
+ * type EstadoNotas =
+ *   | { fase: "cargando" }
+ *   | { fase: "error"; mensaje: string }
+ *   | { fase: "listo"; notas: string[] };
+ *
+ * const [estado, setEstado] = useState<EstadoNotas>({ fase: "cargando" });
+ *
+ * const carga = useNotas(); // en quien lee
+ * if (carga.fase === "cargando") return <p>Cargando…</p>;
+ * if (carga.fase === "error") return <p role="alert">{carga.mensaje}</p>;
+ * return <p>Notas: {carga.notas.length}</p>; // aquí ya solo puede ser "listo"
+ *
+ * 🧠 ANALOGÍA — el seguimiento del pedido a domicilio del 13: toda la casa mira la
+ * misma app, y nadie abre la bolsa mientras dice «en camino».
+ *
+ * 🗣️ LAS PIEZAS
+ * fase                    → la etiqueta que dice cuál de las tres formas es.
+ * if (carga.fase === …)   → estrecha: dentro, TypeScript sabe qué campos hay.
+ * () => Promise<string[]> → una función que, cuando termina, trae la lista.
+ *
+ * ⚠️ TRAMPA — en el contexto, null ya tiene dueño: significa «no hay Provider». Si
+ * el Provider reparte null, su hook cree que falta.
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* El catálogo de los drills 4 y 5: en qué fase va su carga. Su contexto y su hook ya
+ * están bien. */
+type EstadoCatalogo =
+  { fase: "cargando" } | { fase: "error"; mensaje: string } | { fase: "listo"; productos: string[] };
+
+export const CatalogoContext = createContext<EstadoCatalogo | null>(null);
+
+function useCatalogo(): EstadoCatalogo {
+  const catalogo = useContext(CatalogoContext);
+  if (catalogo === null) throw new Error("useCatalogo debe usarse dentro de <CatalogoProvider>");
+  return catalogo;
+}
+
+/* 4) EstanteDeProductos — pinta el catálogo según su fase: «Cargando…» mientras
+ * carga, el mensaje en un role="alert" si falló, y la lista cuando está listo.
+ * Ahora, mientras carga, se cae.
+ * ¿Por qué? En el starter, ¿qué hay en catalogo.productos mientras carga?
+ *
+ */
+export function EstanteDeProductos() {
+  const catalogo = useCatalogo();
+  return (
+    <ul>
+      {catalogo.productos.map((producto) => (
+        <li key={producto}>{producto}</li>
+      ))}
+    </ul>
+  );
+}
+
+/* 5) CatalogoProvider — carga el catálogo con cargar y reparte en qué fase va.
+ * Mientras carga, AvisoDeFase dice «Fase: cargando», y al llegar, «Fase: listo».
+ * Ahora se cae con el error de useCatalogo, aunque AvisoDeFase está dentro del
+ * Provider. AvisoDeFase ya está bien.
+ * ¿Por qué? En el starter, ¿qué reparte CatalogoProvider mientras carga, y qué
+ * entiende useCatalogo al verlo?
+ *
+ */
+export function CatalogoProvider({
+  cargar,
+  children,
+}: {
+  cargar: () => Promise<string[]>;
+  children: ReactNode;
+}) {
+  const [catalogo, setCatalogo] = useState<EstadoCatalogo | null>(null);
+
+  useEffect(() => {
+    let ignorar = false;
+
+    cargar()
+      .then((productos) => {
+        if (!ignorar) setCatalogo({ fase: "listo", productos });
+      })
+      .catch(() => {
+        if (!ignorar) setCatalogo({ fase: "error", mensaje: "No se pudo cargar el catálogo" });
+      });
+
+    return () => {
+      ignorar = true;
+    };
+  }, [cargar]);
+
+  return <CatalogoContext value={catalogo}>{children}</CatalogoContext>;
+}
+
+export function AvisoDeFase() {
+  const catalogo = useCatalogo();
+  return <p>Fase: {catalogo.fase}</p>;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+ * ▸ ARMARLO TÚ — tu DatasetProvider, en pequeño
+ * ───────────────────────────────────────────────────────────────────────────── */
+
+/* La semana del 6: los pedidos de cada día, como en tu Store Pulse. Su contexto, su
+ * hook y quien la lee ya están bien. */
+type EstadoSemana =
+  { fase: "cargando" } | { fase: "error"; mensaje: string } | { fase: "listo"; pedidos: number[] };
+
+const SemanaContext = createContext<EstadoSemana | null>(null);
+
+function useSemana(): EstadoSemana {
+  const semana = useContext(SemanaContext);
+  if (semana === null) throw new Error("useSemana debe usarse dentro de <SemanaProvider>");
+  return semana;
+}
+
+/* 6) SemanaProvider — carga la semana con cargar, una sola vez para los dos que la
+ * leen, y reparte en qué fase va. Si cargar falla, la fase es error, con el mensaje
+ * «No se pudo cargar la semana». Pinta lo que envuelve. La bandera ignorar del 5 va
+ * también aquí, aunque el test no la mira.
+ * ¿Por qué? TotalDeLaSemana y MejorDia leen los mismos pedidos. Con tu arreglo,
+ * ¿cuántas veces se llama a cargar, y por qué?
+ *
+ */
+export function SemanaProvider({ children }: { cargar: () => Promise<number[]>; children: ReactNode }) {
+  return children;
+}
+
+function TotalDeLaSemana() {
+  const semana = useSemana();
+  if (semana.fase === "cargando") return <p>Cargando…</p>;
+  if (semana.fase === "error") return <p role="alert">{semana.mensaje}</p>;
+  return <p>Pedidos: {semana.pedidos.reduce((total, dia) => total + dia, 0)}</p>;
+}
+
+function MejorDia() {
+  const semana = useSemana();
+  if (semana.fase !== "listo") return null;
+  return <p>Mejor día: {Math.max(...semana.pedidos)}</p>;
+}
+
+export function PaginaDeLaSemana({ cargar }: { cargar: () => Promise<number[]> }) {
+  return (
+    <SemanaProvider cargar={cargar}>
+      <TotalDeLaSemana />
+      <MejorDia />
+    </SemanaProvider>
+  );
+}
