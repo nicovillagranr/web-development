@@ -44,17 +44,21 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
  * splice cambian la misma lista, y React no ve el cambio.
  * ───────────────────────────────────────────────────────────────────────────── */
 
-/* Los filtros del 1. Su contexto, su hook y quien los lee ya están bien. */
+// ValorFiltros es un objeto tipado que acepta sólo marcadas (Array de strings) y alternar (función que recibe un string y no devuelve nada).
 type ValorFiltros = {
   marcadas: string[];
   alternar: (categoria: string) => void;
 };
 
+// FiltrosContext es un contexto que puede ser ValorFiltros o null, y empieza en null.
 const FiltrosContext = createContext<ValorFiltros | null>(null);
 
+// useFiltros es un hook que devuelve el valor del contexto FiltrosContext, y lanza un error si el valor es null.
 function useFiltros(): ValorFiltros {
   const valor = useContext(FiltrosContext);
-  if (valor === null) throw new Error("useFiltros debe usarse dentro de <FiltrosProvider>");
+  if (valor === null) {
+    throw new Error("useFiltros debe usarse dentro de <FiltrosProvider>");
+  }
   return valor;
 }
 
@@ -66,7 +70,19 @@ function useFiltros(): ValorFiltros {
  *
  */
 export function FiltrosProvider({ children }: { children: ReactNode }) {
-  return children;
+  const [marcadas, setMarcadas] = useState<string[]>([]);
+
+  const alternar = (categoria: string) => {
+    setMarcadas((prevMarcadas) => {
+      if (prevMarcadas.includes(categoria)) {
+        return prevMarcadas.filter((c) => c !== categoria);
+      } else {
+        return [...prevMarcadas, categoria];
+      }
+    });
+  };
+
+  return <FiltrosContext.Provider value={{ marcadas, alternar }}>{children}</FiltrosContext.Provider>;
 }
 
 function ResumenDeFiltros() {

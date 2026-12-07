@@ -4010,3 +4010,54 @@ corre.
   problemas salvo las 372 líneas del 04; prueba de humo del banco con los starters puestos. Pistas en
   4 niveles con los literales. Banco: secciones 04 y 05 (E04/E05, cargas de mentira de 1,5 s y
   «Volver a cargar»).
+
+## Sesión 6 dic 2026 (noche) — RAMPA del `14/04` MONTADA (0/10)
+
+Al empezar el 04 dijo que el repaso estaba «heavy», y lo diagnosticó él: «en vez de montar una
+escalera, montaste copias del 5 directas y sin exigencia progresiva». Tenía razón: el drill 1 era el
+ARMARLO TÚ del 03 calcado, y el 2 y el 3 subían desde ahí. Ningún drill daba el Provider escrito con
+una sola pieza rota. Mientras se lo proponía, armó el drill 1 entero (en verde, sin revisar, con el
+porqué de la l.70 vacío). Aun así pidió la rampa: «necesita 10 drills que abarquen todo lo del 5… De
+verdad necesito dominar bien esto». Los drills 1–6 del 04 se quedan como estaban: con la rampa hecha,
+los hará solo.
+
+- **`exercise-04-rampa.tsx`** (337 líneas, en su propio archivo porque el 04 ya tenía 388), anclado
+  en el CartProvider y el useCart de Sport Mindset. En cada peldaño viene casi todo escrito y falla
+  una sola pieza. BLOQUE A, el Provider por dentro, con el mismo TallasContext y el mismo
+  SelectorDeTallas: **1** `CascoProvider` ({children} al lado del contexto: revienta useTallas) ·
+  **2** `JerseyProvider` (el value reparte una lista vacía; una línea del propio Provider sí cuenta) ·
+  **3** `GuantesProvider` (la lista en un let: no repinta; lint react-hooks/immutability) · **4**
+  `CulotteProvider` (useState([]) = never[], como su CartContext.jsx l.5: solo TS2345, pasa el test)
+  · **5** `CalcetinesProvider` (alternar solo añade: «S, L, S») · **6** `ZapatillasProvider` (push
+  sobre la lista de antes: React no ve el cambio). BLOQUE B, el contexto y su hook: **7**
+  `ColoresContext` (createContext(null) sin tipo: solo TS2322, pasa el test) · **8** `useFavoritos`
+  (sin guardia, como su useCart.js l.4: TS2322 + «Cannot destructure…»). BLOQUE C, dónde va el
+  Provider y quién lo lee: **9** `TiendaConFavoritos` (dos Providers, dos listas) · **10**
+  `MenuDeFavoritos` (copia la lista en un useState y se queda en 0).
+- Verificación: soluciones en una copia, ya borrada (10/10, 0 de tipos, 0 de lint); en los starters,
+  8 rojos en el test y 2 verdes con el fallo dentro (4 y 7), como dice la cabecera. El primer
+  montaje del 2 dejaba un TS6133 (marcadas sin usar, que señalaba el fallo): lo arreglé con la línea
+  que pinta el propio Provider. verificar.sh sin problemas salvo las 337 líneas. Pistas en 4 niveles,
+  con los literales. Banco: sección «exercise-04-rampa» antes de la del 04 (R04), con humo OK.
+
+## Sesión 7 dic 2026 — RAMPA del `14/04`: peldaños 1–5 CERRADOS (5/10)
+
+- **1** `CascoProvider`: {children} dentro de TallasContext. Porqué correcto («se cierra en sí
+  mismo, no está envolviendo a los children»). Avisos sin bloquear: sus comentarios llaman a
+  children «una etiqueta HTML» (es SelectorDeTallas, un componente: lo que va entre las etiquetas),
+  el porqué escribe el return con .Provider y su código usa la forma de React 19, y queda un
+  fragmento <> que ya no hace nada.
+- **2** `JerseyProvider`: value con marcadas. Porqué sobre el starter («value recibía marcadas: []»).
+  Eslabón: el value sí se renovaba en cada render, pero con un [] nuevo cada vez.
+- **3** `GuantesProvider`: let → useState<string[]>([]) + setMarcadas. Porqué correcto. Eslabón: el
+  aviso a React lo da llamar al setter, y useState guarda la lista entre renders (un let vuelve a []).
+- **4** `CulotteProvider`: useState<string[]>([]). Su primer porqué decía que «cabe de todo tipo de
+  dato» (al revés). Con la línea del starter y el TS2345 delante («parameter of type 'never'»),
+  contestó «never significa que no cabe nada». Pidió que pegara yo el porqué corregido (l.181).
+- **5** `CalcetinesProvider`: includes ? filter : spread. Su porqué decía que el starter «sólo mira
+  si la talla está»; con la línea del starter delante: «En ninguna». Dijo «pushea al principio»: es
+  el spread y va al final (push vs spread es el peldaño 6). Texto corregido de la l.196 dado en el
+  chat.
+- Las cinco veces describió el starter y no su arreglo, al contrario que en los archivos 01–03. Banco:
+  tarjetas 1–5 de la rampa en «resuelto». Siguen el 6–10, el drill 1 del 04 (en verde, sin revisar,
+  porqué de la l.70 vacío) y el resto del 04. Nada subido.

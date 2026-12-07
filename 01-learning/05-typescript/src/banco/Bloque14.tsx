@@ -14,6 +14,7 @@ import {
  * ComparadorProvider): cada uno entra con su prefijo, E02.Algo, E03.Algo, E04.Algo… */
 import * as E02 from "../exercises/14-context-refs/exercise-02";
 import * as E03 from "../exercises/14-context-refs/exercise-03";
+import * as R04 from "../exercises/14-context-refs/exercise-04-rampa";
 import * as E04 from "../exercises/14-context-refs/exercise-04";
 import * as E05 from "../exercises/14-context-refs/exercise-05";
 import { Seccion, Tarjeta } from "./piezas";
@@ -332,6 +333,135 @@ export function Bloque14() {
         <Atrapa>
           <E03.PaginaDeFavoritos />
         </Atrapa>
+      </Tarjeta>
+
+      <Seccion archivo="exercise-04-rampa" titulo="Rampa del 04: el Provider propio, pieza a pieza." />
+
+      <Tarjeta
+        n={1}
+        nombre="CascoProvider"
+        mirar="«Tallas: ninguna» y tres botones. «S» y «L» se suman al resumen, y pulsar «S» otra vez la quita. Con el starter, la tarjeta enseña el error de useTallas."
+        campos="CascoProvider envolviendo SelectorDeTallas: el resumen · S · M · L"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <R04.CascoProvider>
+            <R04.SelectorDeTallas />
+          </R04.CascoProvider>
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={2}
+        nombre="JerseyProvider"
+        mirar="Lo mismo que el 1, más una línea que pinta el propio Provider. Con el starter, esa línea cuenta y el resumen se queda en «Tallas: ninguna»."
+        campos="JerseyProvider envolviendo SelectorDeTallas"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <R04.JerseyProvider>
+            <R04.SelectorDeTallas />
+          </R04.JerseyProvider>
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={3}
+        nombre="GuantesProvider"
+        mirar="Lo mismo que el 1. Con el starter, pulsas y no cambia nada."
+        campos="GuantesProvider envolviendo SelectorDeTallas"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <R04.GuantesProvider>
+            <R04.SelectorDeTallas />
+          </R04.GuantesProvider>
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={4}
+        nombre="CulotteProvider"
+        mirar="Lo mismo que el 1. Con el starter ya se ve así: su fallo solo lo ve pnpm typecheck."
+        campos="CulotteProvider envolviendo SelectorDeTallas"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <R04.CulotteProvider>
+            <R04.SelectorDeTallas />
+          </R04.CulotteProvider>
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={5}
+        nombre="CalcetinesProvider"
+        mirar="Lo mismo que el 1. Con el starter, pulsar «S» otra vez la repite: «Tallas: S, L, S»."
+        campos="CalcetinesProvider envolviendo SelectorDeTallas"
+        estado="resuelto"
+      >
+        <Atrapa>
+          <R04.CalcetinesProvider>
+            <R04.SelectorDeTallas />
+          </R04.CalcetinesProvider>
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={6}
+        nombre="ZapatillasProvider"
+        mirar="Lo mismo que el 1. Con el starter, pulsar una talla que no estaba no cambia el resumen."
+        campos="ZapatillasProvider envolviendo SelectorDeTallas"
+      >
+        <Atrapa>
+          <R04.ZapatillasProvider>
+            <R04.SelectorDeTallas />
+          </R04.ZapatillasProvider>
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={7}
+        nombre="ColoresContext"
+        mirar="«Colores: ninguno», y «Negro» y «Rojo» se marcan y se desmarcan. Con el starter ya se ve así: su fallo solo lo ve pnpm typecheck."
+        campos="FiltroDeColores: el resumen · Negro · Rojo"
+      >
+        <R04.FiltroDeColores />
+      </Tarjeta>
+
+      <Tarjeta
+        n={8}
+        nombre="useFavoritos"
+        mirar="Arriba, dentro del Provider: «Guardar Ruta» sube el contador a 1. Abajo, el contador solo, sin Provider: tiene que enseñar el error de useFavoritos. Con el starter, el de abajo enseña «Cannot destructure property…»."
+        campos="ContadorDeFavoritos y Guardar Ruta dentro del Provider · ContadorDeFavoritos sin Provider"
+      >
+        <R04.FavoritosProvider>
+          <R04.ContadorDeFavoritos />
+          <R04.BotonFavorito modelo="Ruta" />
+        </R04.FavoritosProvider>
+        <div className="mt-4">
+          <Atrapa>
+            <R04.ContadorDeFavoritos />
+          </Atrapa>
+        </div>
+      </Tarjeta>
+
+      <Tarjeta
+        n={9}
+        nombre="TiendaConFavoritos"
+        mirar="«Guardar Ruta» pasa a «Quitar Ruta», y la cabecera sube a «Favoritos: 1». Con el starter, la cabecera se queda en 0."
+        campos="la cabecera: ContadorDeFavoritos · el main: Guardar Ruta · Guardar Gravel"
+      >
+        <R04.TiendaConFavoritos />
+      </Tarjeta>
+
+      <Tarjeta
+        n={10}
+        nombre="MenuDeFavoritos"
+        mirar="Guarda los dos modelos: el menú sube a 2, y baja a 1 al quitar uno. Con el starter, se queda en 0."
+        campos="PaginaDeFavoritos: el menú · Guardar Ruta · Guardar Gravel"
+      >
+        <R04.PaginaDeFavoritos />
       </Tarjeta>
 
       <Seccion archivo="exercise-04" titulo="El Provider propio, otra vez, y la carga en el contexto." />
