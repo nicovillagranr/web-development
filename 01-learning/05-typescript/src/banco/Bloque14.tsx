@@ -412,6 +412,7 @@ export function Bloque14() {
         nombre="ZapatillasProvider"
         mirar="Lo mismo que el 1. Con el starter, pulsar una talla que no estaba no cambia el resumen."
         campos="ZapatillasProvider envolviendo SelectorDeTallas"
+        estado="resuelto"
       >
         <Atrapa>
           <R04.ZapatillasProvider>
@@ -425,6 +426,7 @@ export function Bloque14() {
         nombre="ColoresContext"
         mirar="«Colores: ninguno», y «Negro» y «Rojo» se marcan y se desmarcan. Con el starter ya se ve así: su fallo solo lo ve pnpm typecheck."
         campos="FiltroDeColores: el resumen · Negro · Rojo"
+        estado="resuelto"
       >
         <R04.FiltroDeColores />
       </Tarjeta>
@@ -434,6 +436,7 @@ export function Bloque14() {
         nombre="useFavoritos"
         mirar="Arriba, dentro del Provider: «Guardar Ruta» sube el contador a 1. Abajo, el contador solo, sin Provider: tiene que enseñar el error de useFavoritos. Con el starter, el de abajo enseña «Cannot destructure property…»."
         campos="ContadorDeFavoritos y Guardar Ruta dentro del Provider · ContadorDeFavoritos sin Provider"
+        estado="resuelto"
       >
         <R04.FavoritosProvider>
           <R04.ContadorDeFavoritos />
@@ -451,6 +454,7 @@ export function Bloque14() {
         nombre="TiendaConFavoritos"
         mirar="«Guardar Ruta» pasa a «Quitar Ruta», y la cabecera sube a «Favoritos: 1». Con el starter, la cabecera se queda en 0."
         campos="la cabecera: ContadorDeFavoritos · el main: Guardar Ruta · Guardar Gravel"
+        estado="resuelto"
       >
         <R04.TiendaConFavoritos />
       </Tarjeta>
@@ -460,6 +464,7 @@ export function Bloque14() {
         nombre="MenuDeFavoritos"
         mirar="Guarda los dos modelos: el menú sube a 2, y baja a 1 al quitar uno. Con el starter, se queda en 0."
         campos="PaginaDeFavoritos: el menú · Guardar Ruta · Guardar Gravel"
+        estado="resuelto"
       >
         <R04.PaginaDeFavoritos />
       </Tarjeta>

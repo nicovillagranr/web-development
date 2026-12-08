@@ -193,7 +193,8 @@ export function CulotteProvider({ children }: { children: ReactNode }) {
 /* 5) CalcetinesProvider — la ficha de los calcetines. Ahora una talla se marca, pero
  * pulsarla otra vez la repite en el resumen en vez de quitarla.
  * ¿Por qué? En el starter, ¿qué mira alternar antes de armar la lista nueva?
- * Con el starter sólo mira si la talla está en la lista, pero no la quita si ya estaba. Por eso se repite en el resumen.
+ * Con el starter sólo mira si la talla está en la lista, pero no la quita si ya estaba.
+ * Por eso se repite en el resumen.
  * Hay que filtrar la lista para quitar la talla si ya estaba marcada.
  */
 export function CalcetinesProvider({ children }: { children: ReactNode }) {
@@ -209,17 +210,34 @@ export function CalcetinesProvider({ children }: { children: ReactNode }) {
 /* 6) ZapatillasProvider — la ficha de las zapatillas. Ahora pulsas una talla que no
  * estaba y el resumen no cambia.
  * ¿Por qué? En el starter, cuando la talla no estaba, ¿qué lista recibe setMarcadas?
- *
+ * Con el starter, cuando la talla no estaba, push la metía en la lista, pero setMarcadas recibía la misma lista.
+ * React no se enteraba del cambio, por eso el resumen no cambiaba.
+ * Hay que devolver un nuevo array con la talla añadida.
  */
+
+// Función que recibe como prop una etiqueta HTML como children, y la pinta dentro de un TallasContext.Provider con el valor del estado y la función alternar.
 export function ZapatillasProvider({ children }: { children: ReactNode }) {
+  // Seteamos el estado inicial de marcadas como un array vacío de strings.
   const [marcadas, setMarcadas] = useState<string[]>([]);
 
-  const alternar = (talla: string) =>
-    setMarcadas((antes) => {
-      if (antes.includes(talla)) return antes.filter((t) => t !== talla);
-      antes.push(talla);
-      return antes;
-    });
+  // Paso a paso de alternar:
+  // 1. Recibe una talla como string.
+  // 2. Llama a setMarcadas con una función que recibe el estado anterior.
+  // 3. Si la talla ya estaba marcada, devuelve un nuevo array sin esa talla.
+  // 4. Si la talla no estaba marcada, devuelve un nuevo array con esa talla añadida.
+  // const alternar = (talla: string) => {
+  // setMarcadas((antes) => {
+  // if (antes.includes(talla)) {
+  // return antes.filter((t) => t !== talla);
+  // }
+  // return [...antes, talla];
+  // });
+  // };
+
+  // Starter:
+  const alternar = (talla: string) => {
+    setMarcadas((antes) => (antes.includes(talla) ? antes.filter((t) => t !== talla) : [...antes, talla]));
+  };
 
   return <TallasContext value={{ marcadas, alternar }}>{children}</TallasContext>;
 }
@@ -237,25 +255,38 @@ export function ZapatillasProvider({ children }: { children: ReactNode }) {
  * lo lee ya están bien.
  * ¿Por qué? En el starter, ¿qué es lo único que TypeScript deja guardar en
  * ColoresContext?
- *
+ * El único valor que dejaba guardar TypeScript en ColoresContext era null, porque no estaba tipado. Por eso el hook no podía leer el valor del contexto y lanzaba un error.
  */
-const ColoresContext = createContext(null);
 
+// Iniciamos el contexto de ColoresContext con null, y sólo acepta el objeto ValorMarcadas.
+const ColoresContext = createContext<ValorMarcadas | null>(null);
+
+// Función useColores: Llama a useContext con ColoresContext.
+// Si el valor es null, lanza un error.
+// Si el valor existe, lo devuelve.
 function useColores(): ValorMarcadas {
   const valor = useContext(ColoresContext);
   if (valor === null) throw new Error("useColores debe usarse dentro de <ColoresProvider>");
   return valor;
 }
 
+// Función que recibe como prop una etiqueta HTML como children, y la pinta dentro de un ColoresContext.Provider con el valor del estado y la función alternar.
 function ColoresProvider({ children }: { children: ReactNode }) {
+  // Seteamos el estado inicial de marcadas como un array vacío de strings.
   const [marcadas, setMarcadas] = useState<string[]>([]);
 
+  // Paso a paso de alternar:
+  // 1. Recibe un color como string.
+  // 2. Llama a setMarcadas con una función que recibe el estado anterior.
+  // 3. Si el color ya estaba marcado, devuelve un nuevo array sin ese color.
+  // 4. Si el color no estaba marcado, devuelve un nuevo array con ese color añadido.
   const alternar = (color: string) =>
     setMarcadas((antes) => (antes.includes(color) ? antes.filter((c) => c !== color) : [...antes, color]));
 
   return <ColoresContext value={{ marcadas, alternar }}>{children}</ColoresContext>;
 }
 
+// Función que devuelve un párrafo con los colores marcados, o «ninguno» si no hay ninguno.
 function ResumenDeColores() {
   const { marcadas } = useColores();
   return <p>Colores: {marcadas.length === 0 ? "ninguno" : marcadas.join(", ")}</p>;
@@ -285,12 +316,16 @@ export function FiltroDeColores() {
  * <FavoritosProvider>». Ahora es tu useCart de Sport Mindset (useCart.js, l.4).
  * ¿Por qué? En el starter, ¿qué devuelve useFavoritos cuando no hay ningún Provider
  * encima?
- *
+ * El hook sacaba el valor, pero dejaba pasar null. Fuera del Provider, ContadorDeFavoritos reventaba con «Cannot destructure property 'marcadas'», que no dice qué falta.
  */
 const FavoritosContext = createContext<ValorMarcadas | null>(null);
 
 function useFavoritos(): ValorMarcadas {
-  return useContext(FavoritosContext);
+  const valor = useContext(FavoritosContext);
+  if (valor === null) {
+    throw new Error("useFavoritos debe usarse dentro de <FavoritosProvider>");
+  }
+  return valor;
 }
 
 export function FavoritosProvider({ children }: { children: ReactNode }) {
@@ -327,22 +362,21 @@ export function BotonFavorito({ modelo }: { modelo: string }) {
  * Ahora el botón pasa a «Quitar Ruta», pero la cabecera se queda en «Favoritos: 0».
  * ¿Por qué? En el starter, ¿de dónde saca su lista ContadorDeFavoritos, y de dónde
  * los botones?
- *
+ * El problema es que ContadorDeFavoritos y los botones están en Providers distintos.
+ * ContadorDeFavoritos está en un Provider que no comparte estado con los botones, por eso no se actualiza al cambiar la lista de favoritos.
  */
 export function TiendaConFavoritos() {
   return (
     <div>
-      <header>
-        <FavoritosProvider>
+      <FavoritosProvider>
+        <header>
           <ContadorDeFavoritos />
-        </FavoritosProvider>
-      </header>
-      <main>
-        <FavoritosProvider>
+        </header>
+        <main>
           <BotonFavorito modelo="Ruta" />
           <BotonFavorito modelo="Gravel" />
-        </FavoritosProvider>
-      </main>
+        </main>
+      </FavoritosProvider>
     </div>
   );
 }
@@ -351,11 +385,12 @@ export function TiendaConFavoritos() {
  * «Favoritos: 0», aunque los botones de al lado sí cambian.
  * ¿Por qué? En el starter, cuando cambia la lista del Provider, ¿qué pasa con
  * cuantos?
- *
+ * El problema es que cuantos se inicializa con el valor de marcadas.length en el primer render, y no se actualiza cuando marcadas cambia.
+ * Por eso el menú no refleja los cambios en la lista de favoritos. Para solucionarlo, hay que eliminar el useState y usar directamente marcadas.length en el render.
  */
 function MenuDeFavoritos() {
   const { marcadas } = useFavoritos();
-  const [cuantos] = useState(marcadas.length);
+  const cuantos = marcadas.length;
   return <p>Favoritos: {cuantos}</p>;
 }
 

@@ -4061,3 +4061,30 @@ los hará solo.
 - Las cinco veces describió el starter y no su arreglo, al contrario que en los archivos 01–03. Banco:
   tarjetas 1–5 de la rampa en «resuelto». Siguen el 6–10, el drill 1 del 04 (en verde, sin revisar,
   porqué de la l.70 vacío) y el resto del 04. Nada subido.
+
+## Sesión 8 dic 2026 — RAMPA del `14/04` CERRADA (10/10)
+
+- **6** `ZapatillasProvider`: push → `[...antes, talla]`. Su porqué decía «la lista anterior sin
+  cambios»; a la pregunta «¿tras el push la talla está dentro?» contestó «No, porque no hay manejo
+  de estado». Le sirvió separar las dos preguntas (¿está dentro? es JavaScript: push sí la mete;
+  ¿React se entera? es el estado) y la analogía de la hoja: React no lee la hoja, solo mira si le
+  das la misma u otra. Con el starter delante: «React no se enteraba del cambio». Pegó él el texto
+  corregido (l.213–215).
+- **7** `ColoresContext`: `createContext<ValorMarcadas | null>(null)`. Primera frase correcta (solo
+  cabía null). La segunda dice que «el hook no podía leer el valor y lanzaba un error». Eslabón
+  nombrado: tsc se quejaba en el value del Provider (guardar, no leer) y al ejecutar no fallaba
+  nada (el test ya estaba verde con el starter). Texto corregido dado en el chat, sin pegar (l.258).
+  Su comentario de la l.261 dice que el contexto «sólo acepta ValorMarcadas» (acepta también null).
+- **8** `useFavoritos`: guardia `if (valor === null) throw`. Pidió el starter. Porqué en el chat:
+  «dejaba pasar null» ✔. Eslabón: fuera del Provider, ContadorDeFavoritos revienta con «Cannot
+  destructure property 'marcadas'», que no dice qué falta; la guardia sí. Pegó el texto en la l.319.
+- **9** `TiendaConFavoritos`: un solo FavoritosProvider envolviendo header y main. Escribió el porqué
+  antes de tocar el código (avisado: test rojo). Porqué correcto y sobre el starter: es el fallo del
+  drill 4 del 14/03, que entonces explicó mezclando starter y arreglo.
+- **10** `MenuDeFavoritos`: `const cuantos = marcadas.length`. Porqué correcto; para comprobarlo, en
+  el chat: en el segundo pintado del starter, «marcadas.length vale 1 y cuantos sigue en 0» ✔. Es el
+  fallo del drill 2 del 14/03, donde creía que faltaba el setter.
+- Rampa: 10/10 en el test, la rampa sin errores de tipos, lint 0, Prettier OK. Banco: tarjetas 1–10
+  de la rampa en «resuelto». Pendientes suyos, sin bloquear: la l.196 (porqué del 5) y la segunda
+  frase de la l.258 (porqué del 7). Sigue el `14/04`: drill 1 en verde sin revisar (porqué de la
+  l.70 vacío) y drills 2–6.
