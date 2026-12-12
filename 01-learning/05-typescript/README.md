@@ -4088,3 +4088,28 @@ los hará solo.
   de la rampa en «resuelto». Pendientes suyos, sin bloquear: la l.196 (porqué del 5) y la segunda
   frase de la l.258 (porqué del 7). Sigue el `14/04`: drill 1 en verde sin revisar (porqué de la
   l.70 vacío) y drills 2–6.
+
+## Sesión 12 dic 2026 — `14/04`: drills 1 y 2 CERRADOS (2/6) y ESCALERA del 04 MONTADA (0/8)
+
+- Vuelve tras casi una semana sin código.
+- **1** `FiltrosProvider`: código del 6 dic, en verde y sin revisar hasta hoy. Porqué escrito bien
+  encaminado (useFiltros → contexto → la lista), pero decía que BotonDeCategoria «actualiza» la
+  lista. Pregunta en el chat («al pulsar Ruta, ¿quién cambia la lista?») → «FiltrosProvider, el
+  botón solo llama a alternar» ✔. Eslabón: setMarcadas → el Provider repinta → value nuevo → el botón
+  relee marcadas. Pegó él el final corregido (l.70). Su comentario de FiltrosContext ya dice «puede
+  ser ValorFiltros o null» (en el peldaño 7 de la rampa decía «sólo acepta»).
+- **2** `CarritoProvider`: agregar y quitar con la flecha de prevProductos, vaciar con
+  `setProductos([])`. Porqué correcto («vaciar»). Para comprobarlo, con las tres líneas delante:
+  «¿qué tienen agregar y quitar que vaciar no tiene?» → «La lista previa a la función» ✔. Matiz
+  nombrado: es la lista justo antes de este cambio, la que React le pasa a la flecha.
+- Después pidió «una escalera que me haga entender» sus agregar/quitar/vaciar y su alternar →
+  **ESCALERA DEL 04 MONTADA (0/8)** en `exercise-04-escalera.tsx` (archivo propio, como la rampa;
+  299 líneas, sobre el techo): TEORÍA A lista nueva (1 estaEnLaLista `lista[0]` · 2 sinEste filter
+  con `===` · 3 conEste `[lista, producto]`, TS) · TEORÍA B la flecha de setProductos, con
+  cambiarLista como React en pequeño (4 conLuces `(prevLista) => prevLista` · 5 PackDeSeguridad dos
+  `setProductos([...productos, …])` en un clic) · TEORÍA C flechas con llaves (6 CarritoDeLaTienda
+  llaves sin return, TS + lint · 7 FiltrosDeRuta caminos del if cambiados) · ARMARLO TÚ 8
+  ChecklistDeSalida. Los 8 starters en rojo en el test, ninguno verde de mentira. Verificado en
+  copia borrada (8/8, TS 0, lint 0). Banco: sección de la escalera entre la rampa y el 04, con
+  `Resultado` para los peldaños sin React. Sigue la escalera y después el drill 3 del 04. Nada
+  subido.

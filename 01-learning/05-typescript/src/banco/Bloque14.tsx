@@ -15,6 +15,7 @@ import {
 import * as E02 from "../exercises/14-context-refs/exercise-02";
 import * as E03 from "../exercises/14-context-refs/exercise-03";
 import * as R04 from "../exercises/14-context-refs/exercise-04-rampa";
+import * as ES04 from "../exercises/14-context-refs/exercise-04-escalera";
 import * as E04 from "../exercises/14-context-refs/exercise-04";
 import * as E05 from "../exercises/14-context-refs/exercise-05";
 import { Seccion, Tarjeta } from "./piezas";
@@ -70,6 +71,16 @@ function CarritoDelDrill1() {
         agregar recibió: {items.length === 0 ? "nada todavía" : items.join(", ")}
       </p>
     </E03.CarritoContext>
+  );
+}
+
+/* Para los peldaños 1–4 de la escalera del 04: son funciones sin React, así que la
+ * tarjeta pinta la llamada y lo que devuelve, tal cual. */
+function Resultado({ llamada, valor }: { llamada: string; valor: unknown }) {
+  return (
+    <p className="font-mono text-[13px] text-[#86868b]">
+      {llamada} → <span className="text-[#f5f5f7]">{JSON.stringify(valor)}</span>
+    </p>
   );
 }
 
@@ -469,6 +480,96 @@ export function Bloque14() {
         <R04.PaginaDeFavoritos />
       </Tarjeta>
 
+      <Seccion archivo="exercise-04-escalera" titulo="Escalera del 04: las funciones que cambian la lista." />
+
+      <Tarjeta
+        n={1}
+        nombre="estaEnLaLista"
+        mirar="Tres preguntas sobre la misma lista: Casco y Luces dan true, Agua da false. Con el starter, Luces da false."
+        campos="tres llamadas con ['Casco', 'Luces']"
+      >
+        <Resultado
+          llamada='estaEnLaLista(["Casco", "Luces"], "Casco")'
+          valor={ES04.estaEnLaLista(["Casco", "Luces"], "Casco")}
+        />
+        <Resultado
+          llamada='estaEnLaLista(["Casco", "Luces"], "Luces")'
+          valor={ES04.estaEnLaLista(["Casco", "Luces"], "Luces")}
+        />
+        <Resultado
+          llamada='estaEnLaLista(["Casco", "Luces"], "Agua")'
+          valor={ES04.estaEnLaLista(["Casco", "Luces"], "Agua")}
+        />
+      </Tarjeta>
+
+      <Tarjeta
+        n={2}
+        nombre="sinEste"
+        mirar="Sin «Luces», la lista queda en Casco y Candado. Con el starter, sale otra cosa."
+        campos="una llamada"
+      >
+        <Resultado
+          llamada='sinEste(["Casco", "Luces", "Candado"], "Luces")'
+          valor={ES04.sinEste(["Casco", "Luces", "Candado"], "Luces")}
+        />
+      </Tarjeta>
+
+      <Tarjeta
+        n={3}
+        nombre="conEste"
+        mirar="Con «Luces» al final, la lista queda en Casco y Luces. Con el starter, sale otra cosa: cuenta los corchetes."
+        campos="una llamada"
+      >
+        <Resultado llamada='conEste(["Casco"], "Luces")' valor={ES04.conEste(["Casco"], "Luces")} />
+      </Tarjeta>
+
+      <Tarjeta
+        n={4}
+        nombre="conLuces"
+        mirar="El carrito sale con «Luces» al final. Con el starter, sale tal cual entró."
+        campos="una llamada"
+      >
+        <Resultado llamada='conLuces(["Casco"])' valor={ES04.conLuces(["Casco"])} />
+      </Tarjeta>
+
+      <Tarjeta
+        n={5}
+        nombre="PackDeSeguridad"
+        mirar="«Agregar pack» deja «Carrito: Casco, Luces», y otro clic los suma detrás. Con el starter, solo queda «Luces»."
+        campos="el carrito · Agregar pack · Vaciar"
+      >
+        <ES04.PackDeSeguridad />
+      </Tarjeta>
+
+      <Tarjeta
+        n={6}
+        nombre="CarritoDeLaTienda"
+        mirar="Cada botón suma su producto al final del carrito. Con el starter, el primer clic revienta la tarjeta: recarga la página para volver a probar."
+        campos="el carrito · Agregar Casco · Agregar Luces"
+      >
+        <Atrapa>
+          <ES04.CarritoDeLaTienda />
+        </Atrapa>
+      </Tarjeta>
+
+      <Tarjeta
+        n={7}
+        nombre="FiltrosDeRuta"
+        mirar="«Ruta» y «Urbana» se suman al resumen, y pulsar «Ruta» otra vez la quita. Con el starter, el resumen no sale de «ninguno»."
+        campos="el resumen · Ruta · Gravel · Urbana"
+      >
+        <ES04.FiltrosDeRuta />
+      </Tarjeta>
+
+      <Tarjeta
+        n={8}
+        nombre="ChecklistDeSalida"
+        mirar="Cada objeto se marca al pulsarlo y se desmarca al pulsarlo otra vez, y el resumen los lista. Con el starter, no cambia nada."
+        campos="el resumen · Casco · Luces · Agua"
+      >
+        <ES04.ChecklistDeSalida />
+      </Tarjeta>
+
       <Seccion archivo="exercise-04" titulo="El Provider propio, otra vez, y la carga en el contexto." />
 
       <Tarjeta
@@ -476,6 +577,7 @@ export function Bloque14() {
         nombre="FiltrosProvider"
         mirar="«Filtros: ninguno» y tres botones. «Ruta» y «Urbana» se suman al resumen, y pulsar «Ruta» otra vez lo quita. Con el starter, la tarjeta enseña el error de useFiltros."
         campos="PaginaDeFiltros: el resumen · Ruta · Montaña · Urbana"
+        estado="resuelto"
       >
         <Atrapa>
           <E04.PaginaDeFiltros />
@@ -487,6 +589,7 @@ export function Bloque14() {
         nombre="CarritoProvider"
         mirar="«Carrito: vacío». Los botones agregan y quitan cada producto, y «Vaciar» lo deja vacío otra vez. Con el starter, la tarjeta enseña el error de useCarrito."
         campos="PaginaDelCarrito: el resumen · Agregar y Quitar Casco · Agregar y Quitar Luces · Vaciar"
+        estado="resuelto"
       >
         <Atrapa>
           <E04.PaginaDelCarrito />

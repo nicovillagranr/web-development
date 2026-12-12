@@ -67,7 +67,7 @@ function useFiltros(): ValorFiltros {
  * la quita si está. Pinta lo que envuelve.
  * ¿Por qué? BotonDeCategoria no recibe marcadas por props. Con tu arreglo, ¿cómo
  * sabe si su categoría está marcada?
- *
+ * Con mi arreglo, BotonDeCategoria sabe si su categoría está marcada porque usa el hook useFiltros para acceder al contexto FiltrosContext, que contiene la lista de categorías    marcadas. Al llamar a useFiltros, obtiene el valor actual del contexto, incluyendo la lista de categorías marcadas y la función alternar. Esto le permite determinar si su categoría específica está incluida en la lista de marcadas. Al pulsarlo solo llama a alternar: la lista la cambia FiltrosProvider.
  */
 export function FiltrosProvider({ children }: { children: ReactNode }) {
   const [marcadas, setMarcadas] = useState<string[]>([]);
@@ -122,7 +122,9 @@ const CarritoContext = createContext<ValorCarrito | null>(null);
 
 function useCarrito(): ValorCarrito {
   const valor = useContext(CarritoContext);
-  if (valor === null) throw new Error("useCarrito debe usarse dentro de <CarritoProvider>");
+  if (valor === null) {
+    throw new Error("useCarrito debe usarse dentro de <CarritoProvider>");
+  }
   return valor;
 }
 
@@ -130,10 +132,35 @@ function useCarrito(): ValorCarrito {
  * el producto, «Quitar» lo saca y «Vaciar» los saca todos. Pinta lo que envuelve.
  * ¿Por qué? Con tu arreglo, ¿cuál de las tres funciones no necesita la lista de
  * antes, y por qué?
- *
+ * Con mi arreglo, la función vaciar no necesita la lista de antes porque simplemente establece el estado del carrito a una lista vacía. No depende de los productos previamente agregados, ya que su propósito es eliminar todos los productos del carrito sin importar cuáles estén presentes. En cambio, las funciones agregar y quitar sí necesitan conocer la lista actual de productos para poder añadir o eliminar un producto específico.
  */
+
+// Carrito Provider es un componente que maneja el estado del carrito de compras.
+// Comienza con una lista vacía de productos y proporciona funciones para agregar, quitar y vaciar productos del carrito.
 export function CarritoProvider({ children }: { children: ReactNode }) {
-  return children;
+  // Seteamos el estado inicial del carrito como una lista vacía de productos.
+  const [productos, setProductos] = useState<string[]>([]);
+
+  // La función agregar lo que hace es recibir un producto: string y actualizar el estado del carrito agregando ese producto a la lista de productos.
+  const agregar = (producto: string) => {
+    setProductos((prevProductos) => [...prevProductos, producto]);
+  };
+
+  // La función quitar lo que hace es recibir un producto: string y actualizar el estado del carrito eliminando ese producto de la lista de productos.
+  const quitar = (producto: string) => {
+    setProductos((prevProductos) => prevProductos.filter((p) => p !== producto));
+  };
+
+  // La función vaciar lo que hace es actualizar el estado del carrito estableciendo la lista de productos como una lista vacía.
+  const vaciar = () => {
+    setProductos([]);
+  };
+
+  return (
+    <CarritoContext.Provider value={{ productos, agregar, quitar, vaciar }}>
+      {children}
+    </CarritoContext.Provider>
+  );
 }
 
 function ResumenDelCarrito() {
