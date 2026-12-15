@@ -63,29 +63,38 @@ import { useState } from "react";
 /* 1) estaEnLaLista — dice si producto está en algún sitio de lista.
  * Ahora, con ["Casco", "Luces"], dice que «Luces» no está.
  * ¿Por qué? En el starter, ¿qué elemento de la lista miraba?
- *
+ * Con el starter sólo miraba el primer elemento de la lista, y si este estaba en el segundo o tercero etc, no lo encontraba. Por eso decía que "Luces" no estaba.
  */
+
+// Una función que recibe un array de strings y un string. Corrobora que el string esté dentro de la lista devolviendo un booleano.
 export function estaEnLaLista(lista: string[], producto: string): boolean {
-  return lista[0] === producto;
+  return lista.includes(producto);
 }
+estaEnLaLista(["Casco", "Luces"], "Luces"); // true
+estaEnLaLista(["Casco", "Luces"], "Candado"); // false
 
 /* 2) sinEste — devuelve una lista nueva sin producto, con el resto en su orden.
- * Ahora, con ["Casco", "Luces", "Candado"] y «Luces», devuelve ["Luces"].
+ * Ahora, con ["Casco", "Luces", "Candado"] y «Luces», devuelve ["Casco", "Candado"].
  * ¿Por qué? En el starter, ¿por qué sobrevive justo «Luces», y no los otros dos?
- *
+ * Porque el operador que usaba el starter era de igualdad estricta (===) y estaba comparando cada elemento de la lista con el producto. Solo "Luces" era igual al producto, por lo que sobrevivía en la nueva lista, mientras que los otros dos elementos no eran iguales y se filtraban.
  */
+
+// Función que recibe una lista de strings y un string. Devuelve una lista nueva sin el string que recibe, manteniendo el orden de los demás elementos.
 export function sinEste(lista: string[], producto: string): string[] {
-  return lista.filter((p) => p === producto);
+  return lista.filter((p) => p !== producto);
 }
+sinEste(["Casco", "Luces", "Candado"], "Luces"); // ["Casco", "Candado"]
 
 /* 3) conEste — devuelve una lista nueva con todos los de lista y producto al final.
  * La lista que recibe no se toca.
  * ¿Por qué? En el starter, con ["Casco"] y «Luces», ¿cuántos elementos tiene la lista
  * nueva, y qué es el primero?
- *
+ * Con el starter, [lista, producto] daba [["Casco"], "Luces"]: dos elementos, y el primero
+ * era la lista entera, no "Casco". Sin los tres puntos, la lista entra como un solo elemento;
+ * con ...lista entran sus elementos uno por uno. La lista original no se tocaba en ningún caso.
  */
 export function conEste(lista: string[], producto: string): string[] {
-  return [lista, producto];
+  return [...lista, producto];
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -114,19 +123,27 @@ export function conEste(lista: string[], producto: string): string[] {
 
 /* cambiarLista llama a la flecha cambio con la lista que recibe, y devuelve lo que la
  * flecha devuelve. Ya está bien: no se toca. */
+
+// Función que recibe una lista de strings y una función. Llama a la función con la lista y devuelve lo que la función devuelve.
 function cambiarLista(lista: string[], cambio: (prevLista: string[]) => string[]): string[] {
   return cambio(lista);
 }
+cambiarLista(["Casco"], (prevLista) => [...prevLista, "Luces"]); // ["Casco", "Luces"]
+cambiarLista(["Casco"], (prevLista) => prevLista.filter((p) => p !== "Casco")); // []
 
 /* 4) conLuces — devuelve el carrito con «Luces» al final. Lo hace pasándole a
  * cambiarLista la flecha que arma la lista nueva.
  * Ahora devuelve el carrito tal cual.
  * ¿Por qué? La flecha del starter recibe prevLista. ¿Quién le da ese valor, conLuces o
  * cambiarLista? Señala la línea.
- *
+ * Lo que le da el valor a prevLista es la función cambiarLista, que llama a la flecha con la lista que recibe.
+ * ConLuces solo le pasa la flecha a cambiarLista, no le da ningún valor a prevLista.
  */
+
+// Función que recibe un array de strings y devuelve un array de strings con "Luces" al final.
+// Llama a cambiarLista con la lista y una flecha que arma la lista nueva.
 export function conLuces(carrito: string[]): string[] {
-  return cambiarLista(carrito, (prevLista) => prevLista);
+  return cambiarLista(carrito, (prevLista) => [...prevLista, "Luces"]);
 }
 
 /* 5) PackDeSeguridad — «Agregar pack» suma Casco y Luces al carrito de un solo clic,
@@ -134,14 +151,20 @@ export function conLuces(carrito: string[]): string[] {
  * Ahora el pack deja el carrito solo con «Luces».
  * ¿Por qué? En el starter, las dos líneas de agregarPack llaman a setProductos. ¿Dónde
  * fue a parar Casco?
- *
+ * Con el starter, Casco se perdió porque la segunda llamada a setProductos no tenía en cuenta lo que había dejado la primera. Cada llamada a setProductos reemplaza el estado anterior, por lo que al llamar a setProductos con "Luces", se sobrescribió el estado que contenía "Casco". Para mantener ambos productos, deberían haberse agregado en una sola llamada o haber usado la función de actualización que toma el estado anterior.
  */
+
+// PackDeSeguridad es un componente que maneja un carrito de productos.
+// Tiene un estado productos que empieza vacío. Al pulsar "Agregar pack", se agregan "Casco" y "Luces" al carrito, y al pulsar "Vaciar", se vacía el carrito.
 export function PackDeSeguridad() {
   const [productos, setProductos] = useState<string[]>([]);
 
   const agregarPack = () => {
-    setProductos([...productos, "Casco"]);
-    setProductos([...productos, "Luces"]);
+    setProductos((antes) => [...antes, "Casco", "Luces"]);
+  };
+
+  const vaciar = () => {
+    setProductos([]);
   };
 
   return (
@@ -150,7 +173,7 @@ export function PackDeSeguridad() {
       <button type="button" onClick={agregarPack}>
         Agregar pack
       </button>
-      <button type="button" onClick={() => setProductos([])}>
+      <button type="button" onClick={() => vaciar()}>
         Vaciar
       </button>
     </div>
@@ -191,15 +214,15 @@ export function PackDeSeguridad() {
  * Ahora, al pulsar cualquiera de los dos, la tarjeta revienta.
  * ¿Por qué? En el starter, la lista nueva está escrita dentro de la flecha. ¿Qué
  * devuelve la flecha?
- *
+ * La flecha del starter devuelve undefined. Las llaves abren un bloque, y de un bloque solo
+ * sale lo que lleve return: la lista nueva se arma, pero nadie la entrega. React guarda
+ * undefined y la tarjeta revienta al pintar. Se arregla quitando las llaves o poniendo return.
  */
 export function CarritoDeLaTienda() {
   const [productos, setProductos] = useState<string[]>([]);
 
   const agregar = (producto: string) => {
-    setProductos((prevProductos) => {
-      [...prevProductos, producto];
-    });
+    setProductos((prevProductos) => [...prevProductos, producto]);
   };
 
   return (

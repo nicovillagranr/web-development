@@ -4113,3 +4113,26 @@ los hará solo.
   copia borrada (8/8, TS 0, lint 0). Banco: sección de la escalera entre la rampa y el 04, con
   `Resultado` para los peldaños sin React. Sigue la escalera y después el drill 3 del 04. Nada
   subido.
+
+## Sesiones 12–15 dic 2026 — ESCALERA del `14/04`: peldaños 1–6 CERRADOS (6/8)
+
+- **1** `estaEnLaLista` (12 dic): `lista.includes(producto)`. Porqué suyo sobre el starter: «sólo
+  miraba el primer elemento… por eso decía que "Luces" no estaba» ✔.
+- **2** `sinEste`: `filter((p) => p !== producto)`. Porqué correcto: `===` solo da true con «Luces»,
+  por eso sobrevivía ✔. Eslabón: filter se queda con los que la flecha devuelve true. Cambió la l.77
+  del enunciado (lo que devolvía el starter); se le dio la original.
+- **3** `conEste`: `[...lista, producto]`. Porqué escrito erróneo («agregaba a la lista original»,
+  «un solo elemento»). En el chat, sustituyendo nombres por valores: «[["Casco"], "Luces"], dos
+  elementos, el primero es la lista» ✔. Pegó él el porqué corregido.
+- **4** `conLuces`: `(prevLista) => [...prevLista, "Luces"]`. Porqué correcto: el valor de prevLista
+  lo da cambiarLista, no conLuces ✔. Eslabón: la línea es `return cambio(lista);`; con setProductos,
+  esa línea la ejecuta React.
+- **5** `PackDeSeguridad`: juntó las dos llamadas en una, `(antes) => [...antes, "Casco", "Luces"]`.
+  Porqué correcto pero sin la causa; en el chat: «Productos sigue estando vacío» en la segunda
+  línea ✔. Eslabón: productos es la foto del render y no cambia hasta el siguiente.
+- **6** `CarritoDeLaTienda`: quitó las llaves. Porqué escrito contradictorio («devuelve la lista
+  nueva» y después `undefined`). En el chat: «por las llaves, pero no sé qué problema generan» →
+  explicado con su `estaEnLaLista` (llaves = bloque, el resultado se entrega con return) → cómo
+  arreglarlo sin quitarlas: «poniendo el return a la izquierda de los corchetes» ✔.
+- Añadió comentarios descriptivos y llamadas de ejemplo bajo 1, 2 y cambiarLista (se comentan al
+  cerrar). Chips 1–6 de la escalera en «resuelto». Sigue el peldaño 7 (FiltrosDeRuta).

@@ -487,6 +487,7 @@ export function Bloque14() {
         nombre="estaEnLaLista"
         mirar="Tres preguntas sobre la misma lista: Casco y Luces dan true, Agua da false. Con el starter, Luces da false."
         campos="tres llamadas con ['Casco', 'Luces']"
+        estado="resuelto"
       >
         <Resultado
           llamada='estaEnLaLista(["Casco", "Luces"], "Casco")'
@@ -507,6 +508,7 @@ export function Bloque14() {
         nombre="sinEste"
         mirar="Sin «Luces», la lista queda en Casco y Candado. Con el starter, sale otra cosa."
         campos="una llamada"
+        estado="resuelto"
       >
         <Resultado
           llamada='sinEste(["Casco", "Luces", "Candado"], "Luces")'
@@ -519,6 +521,7 @@ export function Bloque14() {
         nombre="conEste"
         mirar="Con «Luces» al final, la lista queda en Casco y Luces. Con el starter, sale otra cosa: cuenta los corchetes."
         campos="una llamada"
+        estado="resuelto"
       >
         <Resultado llamada='conEste(["Casco"], "Luces")' valor={ES04.conEste(["Casco"], "Luces")} />
       </Tarjeta>
@@ -528,6 +531,7 @@ export function Bloque14() {
         nombre="conLuces"
         mirar="El carrito sale con «Luces» al final. Con el starter, sale tal cual entró."
         campos="una llamada"
+        estado="resuelto"
       >
         <Resultado llamada='conLuces(["Casco"])' valor={ES04.conLuces(["Casco"])} />
       </Tarjeta>
@@ -537,6 +541,7 @@ export function Bloque14() {
         nombre="PackDeSeguridad"
         mirar="«Agregar pack» deja «Carrito: Casco, Luces», y otro clic los suma detrás. Con el starter, solo queda «Luces»."
         campos="el carrito · Agregar pack · Vaciar"
+        estado="resuelto"
       >
         <ES04.PackDeSeguridad />
       </Tarjeta>
@@ -546,6 +551,7 @@ export function Bloque14() {
         nombre="CarritoDeLaTienda"
         mirar="Cada botón suma su producto al final del carrito. Con el starter, el primer clic revienta la tarjeta: recarga la página para volver a probar."
         campos="el carrito · Agregar Casco · Agregar Luces"
+        estado="resuelto"
       >
         <Atrapa>
           <ES04.CarritoDeLaTienda />
