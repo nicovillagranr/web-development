@@ -4136,3 +4136,15 @@ los hará solo.
   arreglarlo sin quitarlas: «poniendo el return a la izquierda de los corchetes» ✔.
 - Añadió comentarios descriptivos y llamadas de ejemplo bajo 1, 2 y cambiarLista (se comentan al
   cerrar). Chips 1–6 de la escalera en «resuelto». Sigue el peldaño 7 (FiltrosDeRuta).
+
+## Sesión 16 dic 2026 — ESCALERA del `14/04`: peldaño 7 CERRADO (7/8)
+
+- **7** `FiltrosDeRuta`: puso cada `return` en su camino (filter si la categoría está, spread si no).
+  Primero dio el diagnóstico: «estaba volteado». A la pregunta del chat, con el starter delante: el
+  array vacío no incluye la categoría → va por el else → el filter la deja «en la misma situación» ✔.
+  Eslabón: la lista nunca sale de `[]`, así que el camino del if no llega a ejecutarse; TypeScript
+  calla porque los dos caminos devuelven un `string[]`.
+- A petición suya, Claude copió su respuesta en el porqué del 7 (con sus palabras) y cambió los puntos
+  4 y 5 de sus comentarios sobre alternar, que aún describían el starter.
+- Chip 7 de la escalera en «resuelto». Sigue el peldaño 8 (ChecklistDeSalida, lo arma él entero) y
+  después el drill 3 del 04.

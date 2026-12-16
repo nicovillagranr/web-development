@@ -563,6 +563,7 @@ export function Bloque14() {
         nombre="FiltrosDeRuta"
         mirar="«Ruta» y «Urbana» se suman al resumen, y pulsar «Ruta» otra vez la quita. Con el starter, el resumen no sale de «ninguno»."
         campos="el resumen · Ruta · Gravel · Urbana"
+        estado="resuelto"
       >
         <ES04.FiltrosDeRuta />
       </Tarjeta>

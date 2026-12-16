@@ -218,15 +218,21 @@ export function PackDeSeguridad() {
  * sale lo que lleve return: la lista nueva se arma, pero nadie la entrega. React guarda
  * undefined y la tarjeta revienta al pintar. Se arregla quitando las llaves o poniendo return.
  */
+
+// Componente TSX con lógica que maneja un carrito de productos.
 export function CarritoDeLaTienda() {
+  // Seteamos el estado inicial de productos como un array vacío de strings.
   const [productos, setProductos] = useState<string[]>([]);
 
+  // La función agregar recibe un producto (string) y actualiza el estado de productos agregando el nuevo producto al final del array.
   const agregar = (producto: string) => {
+    // Utilizamos los productos previos para crear un nuevo array que contiene todos los productos anteriores más el nuevo producto.
     setProductos((prevProductos) => [...prevProductos, producto]);
   };
 
   return (
     <div>
+      {/* Renderizado condicional */}
       <p>Carrito: {productos.length === 0 ? "vacío" : productos.join(", ")}</p>
       <button type="button" onClick={() => agregar("Casco")}>
         Agregar Casco
@@ -243,17 +249,29 @@ export function CarritoDeLaTienda() {
  * Ahora pulsas «Ruta» y el resumen sigue en «ninguno».
  * ¿Por qué? En el starter pulsas «Ruta» con la lista vacía. ¿Por qué camino del if va
  * la flecha, y qué lista devuelve?
- *
+ * La lista (array) nunca avanzaba porque como el array estaba vacío, no incluía la categoría,
+ * entonces se activaba el else dejándonos en la misma situación también porque esta sólo dejaba
+ * en un nuevo array todas aquellas categorías diferentes a las del argumento.
+ * Es una función trampa la del starter.
  */
+
+// Componente TSX con lógica que maneja filtros de tipo de produco.
 export function FiltrosDeRuta() {
+  // Seteamos el estado inicial de marcadas como un array vacío de strings.
   const [marcadas, setMarcadas] = useState<string[]>([]);
 
+  // Qué hace alternar paso a paso:
+  // 1. Recibe una categoría (string) como argumento.
+  // 2. Llama a setMarcadas con una función que recibe el estado previo (prevMarcadas).
+  // 3. Dentro de la función, verifica si la categoría ya está en prevMarcadas usando includes.
+  // 4. Si la categoría está presente, devuelve un nuevo array sin ella (filter).
+  // 5. Si la categoría no está presente, devuelve un nuevo array con todos los elementos de prevMarcadas más la categoría al final.
   const alternar = (categoria: string) => {
     setMarcadas((prevMarcadas) => {
       if (prevMarcadas.includes(categoria)) {
-        return [...prevMarcadas, categoria];
-      } else {
         return prevMarcadas.filter((c) => c !== categoria);
+      } else {
+        return [...prevMarcadas, categoria];
       }
     });
   };
