@@ -69,24 +69,36 @@ function useFiltros(): ValorFiltros {
  * sabe si su categoría está marcada?
  * Con mi arreglo, BotonDeCategoria sabe si su categoría está marcada porque usa el hook useFiltros para acceder al contexto FiltrosContext, que contiene la lista de categorías    marcadas. Al llamar a useFiltros, obtiene el valor actual del contexto, incluyendo la lista de categorías marcadas y la función alternar. Esto le permite determinar si su categoría específica está incluida en la lista de marcadas. Al pulsarlo solo llama a alternar: la lista la cambia FiltrosProvider.
  */
+
+// Componente TSX que provee el contexto de filtros a sus hijos.
+// Mantiene un estado de categorías marcadas y proporciona una función para alternar la inclusión de una categoría en esa lista.
 export function FiltrosProvider({ children }: { children: ReactNode }) {
+  // Seteamos el estado inicial de marcadas como una lista vacía de strings.
   const [marcadas, setMarcadas] = useState<string[]>([]);
 
+  // Alternar es una función que recibe una categoría y actualiza el estado de marcadas.
   const alternar = (categoria: string) => {
+    // Usamos prevMarcadas para asegurarnos de trabajar con el estado más reciente y evitar problemas de concurrencia.
     setMarcadas((prevMarcadas) => {
+      // Si la categoría ya estaba en esta lista, la eliminamos
       if (prevMarcadas.includes(categoria)) {
         return prevMarcadas.filter((c) => c !== categoria);
       } else {
+        // Si la categoría no estaba en la lista, la añadimos.
         return [...prevMarcadas, categoria];
       }
     });
   };
 
+  // Retornamos el Provider del contexto con el valor actual de marcadas y la función alternar, envolviendo a los hijos.
   return <FiltrosContext.Provider value={{ marcadas, alternar }}>{children}</FiltrosContext.Provider>;
 }
 
+// ResumenDeFiltros es un componente que muestra un resumen de las categorías marcadas.
 function ResumenDeFiltros() {
+  // Del objeto que devuelve useFiltros, extraemos la propiedad marcadas, que es un array de strings.
   const { marcadas } = useFiltros();
+  // Renderizamos un párrafo que muestra las categorías marcadas o "ninguno" si no hay ninguna.
   return <p>Filtros: {marcadas.length === 0 ? "ninguno" : marcadas.join(", ")}</p>;
 }
 
@@ -202,7 +214,10 @@ export function PaginaDelCarrito() {
   );
 }
 
-/* El comparador del 3. Su tipo y quien lo lee ya están bien. */
+// ValorComparador es un objeto tipado que acepta:
+// · modelos: un array de strings
+// · comparar: una función que recibe un string y no devuelve nada
+// · limpiar: una función que no recibe nada y no devuelve nada
 type ValorComparador = {
   modelos: string[];
   comparar: (modelo: string) => void;
@@ -215,14 +230,50 @@ type ValorComparador = {
  * lo añade si no está, y limpiar() los quita todos. Ahora el hook devuelve una lista
  * fija y nada cambia.
  * ¿Por qué? ¿Por qué el contexto arranca en null, y no en una lista vacía?
- *
+ * Porque está a la espera de que el Provider lo inicialice con un valor real. Si arrancara en una lista vacía, los componentes que usan el contexto podrían asumir que ya hay un estado válido y no detectarían la ausencia del Provider. Al iniciar en null, se fuerza a los componentes a verificar si están dentro de un Provider antes de acceder al valor, evitando errores y asegurando que el estado compartido sea consistente.
  */
+
+// ComparadorContext es un contexto que puede ser ValorComparador o null, y empieza en null.
+const ComparadorContext = createContext<ValorComparador | null>(null);
+
+// useComparador es un hook que permite filtrar el valor del contexto ComparadorContext y lanza un error si el valor es null.
+// De esta forma el único valor que puede pasar a la siguiente etapa es un objeto con modelos, comparar y limpiar.
 function useComparador(): ValorComparador {
-  return { modelos: [], comparar: () => {}, limpiar: () => {} };
+  const valor = useContext(ComparadorContext);
+  if (valor === null) {
+    throw new Error("useComparador debe usarse dentro de <ComparadorProvider>");
+  }
+  return valor;
 }
 
+// Componente TSX que provee el contexto de comparador a sus hijos.
+// Mantiene un estado de modelos y proporciona funciones para comparar y limpiar modelos.
 export function ComparadorProvider({ children }: { children: ReactNode }) {
-  return children;
+  // Seteamos el estado inicial de modelos como una lista vacía de strings.
+  const [modelos, setModelos] = useState<string[]>([]);
+
+  // Función que recibe el modelo y aplica lógica
+  const comparar = (modelo: string) => {
+    // Usamos prevModelos para asegurarnos de trabajar con el estado más reciente y evitar problemas de concurrencia.
+    setModelos((prevModelos) => {
+      // Si previamente estaba el modelo dentro de la lista, devolvemos la misma lista sin cambios.
+      if (prevModelos.includes(modelo)) {
+        return prevModelos;
+        // Si no estaba, devolvemos una nueva lista con el modelo añadido.
+      } else {
+        return [...prevModelos, modelo];
+      }
+    });
+  };
+
+  // Función que toma la lista de modelos y la deja vacía
+  const limpiar = () => {
+    setModelos([]);
+  };
+
+  return (
+    <ComparadorContext.Provider value={{ modelos, comparar, limpiar }}>{children}</ComparadorContext.Provider>
+  );
 }
 
 export function BarraComparador() {
@@ -292,16 +343,20 @@ export function TiendaConComparador() {
  * el Provider reparte null, su hook cree que falta.
  * ───────────────────────────────────────────────────────────────────────────── */
 
-/* El catálogo de los drills 4 y 5: en qué fase va su carga. Su contexto y su hook ya
- * están bien. */
+// EstadoCatalogo es un tipo que representa el estado del catálogo, que puede estar en fase de "cargando", "error" con un mensaje, o "listo" con una lista de productos.
 type EstadoCatalogo =
   { fase: "cargando" } | { fase: "error"; mensaje: string } | { fase: "listo"; productos: string[] };
 
+// CatalogoContext es un contexto que puede ser EstadoCatalogo o null, y empieza en null para indicar que no hay Provider presente.
 export const CatalogoContext = createContext<EstadoCatalogo | null>(null);
 
+// useCatalogo es un hook que permite filtrar el valor del contexto CatalogoContext y lanza un error si el valor es null.
+// De esta forma el único valor que puede pasar a la siguiente etapa es un objeto con fase y productos o mensaje.
 function useCatalogo(): EstadoCatalogo {
   const catalogo = useContext(CatalogoContext);
-  if (catalogo === null) throw new Error("useCatalogo debe usarse dentro de <CatalogoProvider>");
+  if (catalogo === null) {
+    throw new Error("useCatalogo debe usarse dentro de <CatalogoProvider>");
+  }
   return catalogo;
 }
 
@@ -309,16 +364,24 @@ function useCatalogo(): EstadoCatalogo {
  * carga, el mensaje en un role="alert" si falló, y la lista cuando está listo.
  * Ahora, mientras carga, se cae.
  * ¿Por qué? En el starter, ¿qué hay en catalogo.productos mientras carga?
- *
+ * Con el starter, catalogo.productos era undefined porque la fase estaba en "cargando" y no había productos disponibles. Leer catalogo.productos no falla: da undefined. Lo que revienta es llamar a .map sobre ese undefined. Esto provoca que el componente falle al renderizar, ya que no puede manejar correctamente el estado de carga.
  */
+
+// Componente TSX que muestra el catálogo de productos según su fase de carga.
 export function EstanteDeProductos() {
   const catalogo = useCatalogo();
   return (
-    <ul>
-      {catalogo.productos.map((producto) => (
-        <li key={producto}>{producto}</li>
-      ))}
-    </ul>
+    <>
+      {catalogo.fase === "cargando" && <p>Cargando…</p>}
+      {catalogo.fase === "error" && <p role="alert">{catalogo.mensaje}</p>}
+      {catalogo.fase === "listo" && (
+        <ul>
+          {catalogo.productos.map((producto) => (
+            <li key={producto}>{producto}</li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
@@ -328,8 +391,14 @@ export function EstanteDeProductos() {
  * Provider. AvisoDeFase ya está bien.
  * ¿Por qué? En el starter, ¿qué reparte CatalogoProvider mientras carga, y qué
  * entiende useCatalogo al verlo?
- *
+ * Con el starter, CatalogoProvider reparte null mientras carga, lo que hace que useCatalogo lance un error porque espera un valor de tipo EstadoCatalogo y no null. Esto provoca que AvisoDeFase falle al intentar acceder al contexto, ya que no hay un valor válido disponible durante la fase de carga.
+ * useCatalogo entiende que falta el Provider, porque null ya significaba eso. Por eso su mensaje engaña.
  */
+
+// type EstadoCatalogo = { fase: "cargando" } | { fase: "error"; mensaje: string } | { fase: "listo"; productos: string[] };
+
+// CatalogoProvider es un componente que maneja el estado del catálogo de productos.
+// Recibe una función cargar que devuelve una promesa con la lista de productos y reparte el estado de carga a sus hijos.
 export function CatalogoProvider({
   cargar,
   children,
@@ -337,19 +406,31 @@ export function CatalogoProvider({
   cargar: () => Promise<string[]>;
   children: ReactNode;
 }) {
-  const [catalogo, setCatalogo] = useState<EstadoCatalogo | null>(null);
+  // Seteamos el estado inicial del catálogo como un objeto con fase "cargando".
+  const [catalogo, setCatalogo] = useState<EstadoCatalogo>({
+    fase: "cargando",
+  });
 
+  // Una vez montado el componente, ejecutamos el efecto para cargar los productos.
   useEffect(() => {
+    // Bandera para ignorar la actualización del estado si el componente se desmonta antes de que la promesa se resuelva.
     let ignorar = false;
 
+    // Llamamos a la función cargar que devuelve una promesa con la lista de productos.
     cargar()
       .then((productos) => {
-        if (!ignorar) setCatalogo({ fase: "listo", productos });
+        if (!ignorar) {
+          setCatalogo({ fase: "listo", productos });
+        }
       })
+      // Si la promesa falla, actualizamos el estado a fase "error" con un mensaje, siempre y cuando no se haya desmontado el componente.
       .catch(() => {
-        if (!ignorar) setCatalogo({ fase: "error", mensaje: "No se pudo cargar el catálogo" });
+        if (!ignorar) {
+          setCatalogo({ fase: "error", mensaje: "No se pudo cargar el catálogo" });
+        }
       });
 
+    // La función de limpieza del efecto se ejecuta cuando el componente se desmonta, estableciendo la bandera ignorar a true para evitar actualizaciones de estado en un componente desmontado.
     return () => {
       ignorar = true;
     };
@@ -367,16 +448,18 @@ export function AvisoDeFase() {
  * ▸ ARMARLO TÚ — tu DatasetProvider, en pequeño
  * ───────────────────────────────────────────────────────────────────────────── */
 
-/* La semana del 6: los pedidos de cada día, como en tu Store Pulse. Su contexto, su
- * hook y quien la lee ya están bien. */
+// Estado semana es un tipo que representa el estado de la semana, que puede estar en fase de "cargando", "error" con un mensaje, o "listo" con una lista de pedidos.
 type EstadoSemana =
   { fase: "cargando" } | { fase: "error"; mensaje: string } | { fase: "listo"; pedidos: number[] };
 
+// SemanaContext es un contexto que puede ser EstadoSemana o null, y empieza en null para indicar que no hay Provider presente.
 const SemanaContext = createContext<EstadoSemana | null>(null);
 
 function useSemana(): EstadoSemana {
   const semana = useContext(SemanaContext);
-  if (semana === null) throw new Error("useSemana debe usarse dentro de <SemanaProvider>");
+  if (semana === null) {
+    throw new Error("useSemana debe usarse dentro de <SemanaProvider>");
+  }
   return semana;
 }
 
@@ -386,22 +469,72 @@ function useSemana(): EstadoSemana {
  * también aquí, aunque el test no la mira.
  * ¿Por qué? TotalDeLaSemana y MejorDia leen los mismos pedidos. Con tu arreglo,
  * ¿cuántas veces se llama a cargar, y por qué?
- *
+ * Con mi arreglo, se llama a cargar solo una vez porque el estado de la semana se maneja en el componente SemanaProvider. Este componente utiliza un efecto que se ejecuta al montarse y llama a la función cargar para obtener los pedidos de la semana. Una vez que la promesa se resuelve, el estado se actualiza y se reparte a todos los componentes hijos que consumen el contexto SemanaContext. Por lo tanto, TotalDeLaSemana y MejorDia reciben los mismos datos sin necesidad de llamar a cargar nuevamente.
  */
-export function SemanaProvider({ children }: { cargar: () => Promise<number[]>; children: ReactNode }) {
-  return children;
+
+// SemanaProvider es un componente que maneja el estado de la semana, osea los pedidos de la semana.
+// Recibe una función cargar que devuelve una promesa con la lista de pedidos y reparte el estado de carga a sus hijos.
+export function SemanaProvider({
+  children,
+  cargar,
+}: {
+  cargar: () => Promise<number[]>;
+  children: ReactNode;
+}) {
+  // Seteamos el estado inicial de la semana como un objeto con fase "cargando".
+  // Este useState aceptará tipos de EstadoSemana, que puede ser "cargando", "error" con un mensaje, o "listo" con una lista de pedidos.
+  const [semana, setSemana] = useState<EstadoSemana>({ fase: "cargando" });
+
+  // Una vez montado el componente, ejecutamos el efecto para cargar los pedidos de la semana.
+  useEffect(() => {
+    // Bandera para ignorar la actualización del estado si el componente se desmonta antes de que la promesa se resuelva.
+    let ignorar = false;
+
+    // Llamamos a la función cargar que devuelve una promesa con la lista de pedidos.
+    cargar()
+      .then((pedidos) => {
+        if (!ignorar) {
+          setSemana({ fase: "listo", pedidos });
+        }
+      })
+      // Si la promesa falla, actualizamos el estado a fase "error" con un mensaje, siempre y cuando no se haya desmontado el componente.
+      .catch(() => {
+        if (!ignorar) {
+          setSemana({ fase: "error", mensaje: "No se pudo cargar la semana" });
+        }
+      });
+
+    // La función de limpieza del efecto se ejecuta cuando el componente se desmonta, estableciendo la bandera ignorar a true para evitar actualizaciones de estado en un componente desmontado.
+    return () => {
+      ignorar = true;
+    };
+    // Array de dependenciaas con cargar para que el efecto se ejecute solo cuando la función cargar cambie.
+  }, [cargar]);
+
+  return <SemanaContext.Provider value={semana}>{children}</SemanaContext.Provider>;
 }
 
+// Componente TSX que muestra el total de pedidos de la semana según su fase de carga.
 function TotalDeLaSemana() {
+  // Obtenemos el estado de la semana usando el hook useSemana.
   const semana = useSemana();
-  if (semana.fase === "cargando") return <p>Cargando…</p>;
-  if (semana.fase === "error") return <p role="alert">{semana.mensaje}</p>;
+  // Renderizado condicional
+  if (semana.fase === "cargando") {
+    return <p>Cargando…</p>;
+  }
+  // Renderizado condicional
+  if (semana.fase === "error") {
+    return <p role="alert">{semana.mensaje}</p>;
+  }
+  // La petición salió bien, y la fase es "listo", así que podemos calcular el total de pedidos sumando los valores del array semana.pedidos usando reduce.
   return <p>Pedidos: {semana.pedidos.reduce((total, dia) => total + dia, 0)}</p>;
 }
 
 function MejorDia() {
   const semana = useSemana();
-  if (semana.fase !== "listo") return null;
+  if (semana.fase !== "listo") {
+    return null;
+  }
   return <p>Mejor día: {Math.max(...semana.pedidos)}</p>;
 }
 

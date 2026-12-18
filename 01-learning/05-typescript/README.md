@@ -4158,3 +4158,20 @@ los hará solo.
   de 5 pasos (el if es el paso 4, dentro de la flecha) y su `conLuces` del peldaño 4 → «React, y le pasa
   ["Casco", "Luces"] en prevListos» ✔.
 - Chips 1–8 de la escalera en «resuelto». Sigue el drill 3 del 04.
+
+## Sesiones 17–18 dic 2026 — `14/04` CERRADO 6/6 (drills 3–6)
+
+- **3** `ComparadorProvider` (17 dic): contexto en null, `useComparador` con guardia y Provider, los tres
+  suyos; `comparar` devuelve `prevModelos` si ya está. Porqué: creía que el Provider «inicializa» el
+  null y que fuera de él los componentes «no reciben contexto». Regla nombrada: sin Provider por
+  encima, useContext devuelve lo que se le pasó a createContext → «vale null; el if lo atrapa y lanza
+  el Error» ✔. La tarjeta 3 enseña ese error en rojo y parecía un fallo: se aclaró su texto.
+- **4** `EstanteDeProductos`: tres `catalogo.fase === … && …`. «Daba undefined porque esa fase no
+  contiene nada más que cargando» ✔. Matiz: leer la propiedad no falla, revienta el .map.
+- **5** `CatalogoProvider`: `useState<EstadoCatalogo>({ fase: "cargando" })`, sin el `| null`. Se le
+  explicó que en el starter null tenía dos significados («no hay Provider» y «estoy cargando») y el
+  hook solo conoce el primero → con su arreglo «lo que llega es el objeto que contiene cargando» ✔.
+- **6** `SemanaProvider`, armado entero: estado en cargando, efecto con `ignorar`, .then/.catch y
+  `[cargar]`. Con un tercer componente que lea la semana, cargar «se sigue llamando una vez» ✔.
+  Mezcló reduce con useReducer: aclarado.
+- Chips 3–6 en «resuelto». Sigue el `14/05` (la ref como caja), montado 0/5.

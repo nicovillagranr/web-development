@@ -607,8 +607,9 @@ export function Bloque14() {
       <Tarjeta
         n={3}
         nombre="ComparadorProvider"
-        mirar="Arriba, la tienda: «Comparar Ruta» dos veces la añade una sola vez, y «Limpiar» vuelve a «nada». Abajo, la barra sola, sin Provider: tiene que enseñar el error de useComparador. Con el starter, nada cambia y la barra sola dice «Comparando: nada»."
+        mirar="Arriba, la tienda: «Comparar Ruta» dos veces la añade una sola vez, y «Limpiar» vuelve a «nada». Abajo, la barra sola, sin Provider: aquí el rojo es el acierto, y tiene que decir «El componente reventó: useComparador debe usarse dentro de <ComparadorProvider>». Con el starter, nada cambia y la barra sola dice «Comparando: nada»."
         campos="TiendaConComparador · BarraComparador sin Provider"
+        estado="resuelto"
       >
         <E04.TiendaConComparador />
         <div className="mt-4">
@@ -623,6 +624,7 @@ export function Bloque14() {
         nombre="EstanteDeProductos"
         mirar="El mismo estante en las tres fases: «Cargando…», el mensaje en rojo y la lista. Con el starter, los dos primeros revientan."
         campos="fase cargando · fase error · fase listo"
+        estado="resuelto"
       >
         <EstanteEnTresFases />
       </Tarjeta>
@@ -632,6 +634,7 @@ export function Bloque14() {
         nombre="CatalogoProvider"
         mirar="«Fase: cargando» durante un segundo y medio, y después «Fase: listo». «Volver a cargar» lo repite. Con el starter, la tarjeta enseña el error de useCatalogo."
         campos="CatalogoProvider con AvisoDeFase · Volver a cargar"
+        estado="resuelto"
       >
         <ConRecarga>
           <Atrapa>
@@ -647,6 +650,7 @@ export function Bloque14() {
         nombre="SemanaProvider"
         mirar="Con red: «Cargando…» y, al segundo y medio, «Pedidos: 1240» y «Mejor día: 310». Sin red: el mensaje de error en rojo. Con el starter, las dos enseñan el error de useSemana."
         campos="PaginaDeLaSemana con red · sin red · Volver a cargar"
+        estado="resuelto"
       >
         <ConRecarga>
           <p className="font-mono text-[13px] text-[#86868b]">con red</p>
