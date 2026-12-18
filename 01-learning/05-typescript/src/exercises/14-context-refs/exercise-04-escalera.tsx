@@ -324,17 +324,29 @@ function BotonDeSalida({
  * a su setter, como tu alternar del drill 1.
  * ¿Por qué? Con tu arreglo, pulsas «Casco» con la lista vacía. ¿Qué recibe tu flecha,
  * y qué devuelve?
- *
+ * Con mi arreglo, la flecha recibe un array vacío (prevListos) y devuelve un nuevo array con "Casco" agregado al final.
+ * Esto se logra porque la flecha verifica si "Casco" está en prevListos usando includes, y como no lo está, entra en el else y devuelve [...prevListos, "Casco"], que resulta en ["Casco"].
  */
 export function ChecklistDeSalida() {
-  const listos: string[] = [];
+  const [listos, setListos] = useState<string[]>([]);
+
+  const alternar = (objeto: string) => {
+    // Aquí va tu código: llama a setListos con una flecha que recibe prevListos y devuelve la lista nueva.
+    setListos((prevListos) => {
+      if (prevListos.includes(objeto)) {
+        return prevListos.filter((c) => c !== objeto);
+      } else {
+        return [...prevListos, objeto];
+      }
+    });
+  };
 
   return (
     <div>
       <ResumenDeSalida listos={listos} />
-      <BotonDeSalida objeto="Casco" listo={listos.includes("Casco")} onPulsar={() => {}} />
-      <BotonDeSalida objeto="Luces" listo={listos.includes("Luces")} onPulsar={() => {}} />
-      <BotonDeSalida objeto="Agua" listo={listos.includes("Agua")} onPulsar={() => {}} />
+      <BotonDeSalida objeto="Casco" listo={listos.includes("Casco")} onPulsar={() => alternar("Casco")} />
+      <BotonDeSalida objeto="Luces" listo={listos.includes("Luces")} onPulsar={() => alternar("Luces")} />
+      <BotonDeSalida objeto="Agua" listo={listos.includes("Agua")} onPulsar={() => alternar("Agua")} />
     </div>
   );
 }

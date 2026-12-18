@@ -4148,3 +4148,13 @@ los hará solo.
   4 y 5 de sus comentarios sobre alternar, que aún describían el starter.
 - Chip 7 de la escalera en «resuelto». Sigue el peldaño 8 (ChecklistDeSalida, lo arma él entero) y
   después el drill 3 del 04.
+
+## Sesión 17 dic 2026 — ESCALERA del `14/04`: peldaño 8 CERRADO → ESCALERA CERRADA 8/8
+
+- **8** `ChecklistDeSalida` (armado entero por él): `useState<string[]>([])`, `alternar` con flecha e
+  if/else (filter si está, spread si no) y `onPulsar={() => alternar("Casco")}` en cada botón. Porqué
+  escrito correcto pero pulido; en el chat, segundo clic en «Casco» con `["Casco", "Luces"]`: «lo que
+  llama a la flecha es el if» ✗ y «devuelve la lista con el objeto quitado» ✔. Corregido con una tabla
+  de 5 pasos (el if es el paso 4, dentro de la flecha) y su `conLuces` del peldaño 4 → «React, y le pasa
+  ["Casco", "Luces"] en prevListos» ✔.
+- Chips 1–8 de la escalera en «resuelto». Sigue el drill 3 del 04.

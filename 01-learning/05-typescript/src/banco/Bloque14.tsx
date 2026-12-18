@@ -573,6 +573,7 @@ export function Bloque14() {
         nombre="ChecklistDeSalida"
         mirar="Cada objeto se marca al pulsarlo y se desmarca al pulsarlo otra vez, y el resumen los lista. Con el starter, no cambia nada."
         campos="el resumen · Casco · Luces · Agua"
+        estado="resuelto"
       >
         <ES04.ChecklistDeSalida />
       </Tarjeta>
